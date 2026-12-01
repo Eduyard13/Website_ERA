@@ -392,6 +392,32 @@ test('Краткие параметры содержат мощность, а с
  const svg=await readFile('dist/assets/'+rotor.scheme,'utf8');
  assert.match(svg,/>1<\/text>/);assert.match(svg,/>2<\/text>/);assert.match(svg,/>3<\/text>/);
 });
+
+test('Все 12 страниц узлов соблюдают утверждённую последовательность и актуальные контакты',async()=>{
+ const {nodes,media}=await import('../../content/equipment/catalog.mjs');
+ const {siteContacts}=await import('../../content/pages/contacts/contact.mjs');
+ assert.equal(nodes.length,12);
+ for(const n of nodes){
+  const html=await readFile('dist'+n.path+'/index.html','utf8');
+  const main=html.slice(html.indexOf('<main id="main">'),html.indexOf('</main>'));
+  const sourceMedia=media.filter(m=>m.product===n.path);
+  const hasVideo=sourceMedia.some(m=>m.type==='video');
+  const hasPhotos=sourceMedia.some(m=>m.type==='photo');
+  const scheme=sourceMedia.find(m=>m.type==='scheme'&&m.file===n.scheme);
+  const hasGallery=sourceMedia.some(m=>m!==scheme&&!['photo','video',...(n.diagram?['scheme']:[])].includes(m.type));
+  const order=['purpose',...(hasVideo?['video']:[]),'operation','construction',...(hasPhotos?['photos']:[]),...(hasGallery?['illustrations']:[]),'specs','supply','documents'];
+  const nav=main.match(/<nav class="anchor-nav equipment-anchor-nav"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(nav,n.slug);
+  assert.deepEqual([...nav[1].matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),order,n.slug);
+  const positions=[main.indexOf('class="equipment-hero section"'),nav.index,...order.map(id=>main.indexOf('id="'+id+'"')),main.indexOf('class="related-equipment"'),main.indexOf('class="section contact equipment-request"')];
+  assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])),n.slug+' '+positions.join(','));
+  for(const [id,present] of [['video',hasVideo],['photos',hasPhotos],['illustrations',hasGallery]])assert.equal(main.includes('id="'+id+'"'),present,n.slug+' '+id);
+  const request=main.slice(positions.at(-1));
+  assert.ok(request.includes('href="'+siteContacts.phoneHref+'"')&&request.includes(siteContacts.phone),n.slug);
+  assert.doesNotMatch(request,/79032813535|903 281-35-35/,n.slug);
+ }
+});
+
 test('Новые карточки используют все 12 иллюстраций и сохраняют единицы подачи',async()=>{
  const {nodes}=await import('../../content/equipment/catalog.mjs');
  const {equipmentCardData}=await import('../../content/equipment/equipment-cards.mjs');
@@ -510,7 +536,7 @@ test('Видеоблок появляется у своего узла, а ро�
   assert.ok(html.includes(`data-video="${basePath}/assets/videos/__player-test.mp4"`));
   assert.ok(html.includes(`data-poster="${basePath}/assets/${fixture.poster}"`));
   assert.ok(html.includes('href="#video"'));
-  assert.ok(html.indexOf('id="video"')<html.indexOf('id="purpose"'));
+  assert.ok(html.indexOf('id="purpose"')<html.indexOf('id="video"'));assert.ok(html.indexOf('id="video"')<html.indexOf('id="operation"'));
   assert.ok(!/<video[^>]*\s(?:src|autoplay)=?/.test(html));
   assert.ok(html.includes('playsinline preload="none"'));
   assert.ok(html.includes('data-title="Проверка: &quot;видео&quot; &amp; ERA"'));
