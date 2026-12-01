@@ -68,6 +68,7 @@ test('О нас разделяет опыт команды, производст
  assert.equal(contactChannels.youtube,'https://www.youtube.com/channel/UCIPobqUb8oTZkSb1Y9ubtww');
  assert.equal(contactChannels.telegram,'https://t.me/Eduyard13');
  assert.equal(contactChannels.max,'https://max.ru/u/f9LHodD0cOLJG4FZs3gHL3lpPmwQ0qEBZoRlKgEs72lHGd9FC0S8W-9NfpA');
+ assert.equal(siteContacts.phone,'+7 977 997 72 23');assert.equal(siteContacts.phoneHref,'tel:+79779977223');
  assert.equal(contactChannels.whatsapp,'https://wa.me/79032813535');assert.equal(contactChannels.vkVideo,'https://vkvideo.ru/@club243794064');
  assert.equal(productionSite.country,'Китай');
  assert.equal(productionSite.city,'Чжанцзяган');
