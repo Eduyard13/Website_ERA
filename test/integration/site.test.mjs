@@ -403,15 +403,14 @@ test('Все 12 страниц узлов соблюдают утверждён�
   const sourceMedia=media.filter(m=>m.product===n.path);
   const hasVideo=sourceMedia.some(m=>m.type==='video');
   const hasPhotos=sourceMedia.some(m=>m.type==='photo');
-  const scheme=sourceMedia.find(m=>m.type==='scheme'&&m.file===n.scheme);
-  const hasGallery=sourceMedia.some(m=>m!==scheme&&!['photo','video',...(n.diagram?['scheme']:[])].includes(m.type));
-  const order=['purpose',...(hasVideo?['video']:[]),'operation','construction',...(hasPhotos?['photos']:[]),...(hasGallery?['illustrations']:[]),'specs','supply','documents'];
+  const order=['purpose',...(hasVideo?['video']:[]),'operation','construction',...(hasPhotos?['photos']:[]),'specs','supply','documents'];
   const nav=main.match(/<nav class="anchor-nav equipment-anchor-nav"[^>]*>([\s\S]*?)<\/nav>/);
   assert.ok(nav,n.slug);
   assert.deepEqual([...nav[1].matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),order,n.slug);
   const positions=[main.indexOf('class="equipment-hero section"'),nav.index,...order.map(id=>main.indexOf('id="'+id+'"')),main.indexOf('class="related-equipment"'),main.indexOf('class="section contact equipment-request"')];
   assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])),n.slug+' '+positions.join(','));
-  for(const [id,present] of [['video',hasVideo],['photos',hasPhotos],['illustrations',hasGallery]])assert.equal(main.includes('id="'+id+'"'),present,n.slug+' '+id);
+  for(const [id,present] of [['video',hasVideo],['photos',hasPhotos],['illustrations',false]])assert.equal(main.includes('id="'+id+'"'),present,n.slug+' '+id);
+  assert.doesNotMatch(main,/equipment-other-media|href="#illustrations"/,n.slug);
   const request=main.slice(positions.at(-1));
   assert.ok(request.includes('href="'+siteContacts.phoneHref+'"')&&request.includes(siteContacts.phone),n.slug);
   assert.doesNotMatch(request,/79032813535|903 281-35-35/,n.slug);
