@@ -10,16 +10,17 @@ import {readLibraryState,filterLibraryDocuments,libraryStateUrl,selectionSummary
 import {render,basePath,routes} from '../../scripts/build/build.mjs';
 import {dryLineNames} from '../../content/lines/shared/line-names.mjs';
 import covers from '../../content/documents/document-covers.json' with {type:'json'};
+import approved from '../fixtures/documents-1.0.1.json' with {type:'json'};
 const options={objects:libraryObjects,categories:documentCategories.map(c=>c.id)};
 test('Исходный A0 зарегистрирован у комплектации PRO, находится поиском и выводит реальные метаданные',async()=>{
  const d=publicLibraryDocuments.find(d=>d.id==='separatsiya-02-dimensions-a0');
  assert.ok(d);assert.equal(d.objectType,'line');assert.equal(d.objectSlug,'separatsiya-02');assert.equal(d.category,'drawings');
- assert.equal(d.format,'A0');assert.equal(d.pages,1);assert.equal(d.bytes,2239107);
- assert.equal(d.sha256,'8557bce36e8963146ec9fd33d11295c4483e2e4d4106f19ae41e7c50c39f98d0');
+ assert.equal(d.format,'A0');assert.equal(d.pages,1);assert.equal(d.bytes,1816291);
+ assert.equal(d.sha256,'ec2ca0d42890dd163bc562893bb5b6950b0d359155d5197bd23ee8569a1bb700');
  assert.equal(d.revision,null);assert.equal(d.publishedAt,null);
  assert.equal(d.objectTitle,dryLineNames['separatsiya-02'].title);
  for(const q of ['затюковкой','габариты','чертёж','сухой сепарации'])assert.ok(filterLibraryDocuments(documentLibrary,{q}).some(e=>e.id===d.id),q);
- const page=render('/documents/drawings');assert.ok(page.includes('PDF · A0 · 1 лист · 2,2 МБ'));
+ const page=render('/documents/drawings');assert.ok(page.includes('PDF · A0 · 1 лист · 1,8 МБ'));
  assert.equal((page.match(/data-library-document="/g)||[]).length,publicLibraryDocuments.filter(d=>d.category==='drawings').length);
  assert.ok(page.includes(`data-pdf-open="${d.id}"`));assert.ok(page.includes(`download="${d.downloadName}"`));
  assert.equal(selectionSummary(documentLibrary,new Set([d.id])).selected[0],d);
@@ -68,6 +69,41 @@ test('Единая библиотека регистрирует все ориг
  assert.equal(new Set(publicLibraryDocuments.filter(d=>d.objectType==='line').map(d=>d.objectSlug)).size,4);
  assert.ok(publicLibraryDocuments.filter(d=>d.category==='technical').length>=14);assert.ok(publicLibraryDocuments.filter(d=>d.category==='brochures').length>=13);
  for(const d of publicLibraryDocuments){assert.equal(covers[d.id].sourceSha256,d.sha256);assert.equal(covers[d.id].page,1);assert.ok(Math.max(d.coverWidth,d.coverHeight)<=840);}
+});
+test('Комплект 1.0.1 совпадает с утверждёнными метаданными, путями и обложками',async()=>{
+ assert.deepEqual(publicLibraryDocuments.map(d=>d.id).sort(),Object.keys(approved).sort());
+ assert.equal(publicLibraryDocuments.reduce((sum,d)=>sum+d.pages,0),240);
+ for(const d of publicLibraryDocuments){
+  const expected=approved[d.id];
+  for(const key of ['objectType','objectSlug','category','file','pages','bytes','sha256','format'])assert.equal(d[key],expected[key],`${d.id} ${key}`);
+  assert.deepEqual(covers[d.id],expected.cover,d.id);
+  const cover=await readFile('public/assets/'+d.cover);
+  assert.equal(cover.length,expected.cover.bytes,d.id);
+ }
+ assert.deepEqual(await validateDocumentLibrary(),{publicCount:37,unregistered:[]});
+
+ for(const object of libraryObjects.filter(o=>o.slug)){
+  const docs=publicLibraryDocuments.filter(d=>d.objectType===object.type&&d.objectSlug===object.slug);
+  assert.deepEqual(docs.map(d=>d.category).sort(),object.type==='line'?['brochures','drawings','technical']:['brochures','technical'],object.slug);
+  const html=render(object.path);
+  const section=html.match(/<section[^>]* id="documents">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section,object.slug);
+  for(const d of docs)assert.ok(section.includes(`href="${basePath}/documents/${d.file}"`),d.id);
+  assert.match(section,/Визитка/);
+  assert.doesNotMatch(section,/<(?:h3|p class="eyebrow")>Брошюра<\//);
+  if(object.slug==='separatsiya-01')assert.match(section,/<h3>Габаритный чертёж \(A0\)<\/h3>/);
+ }
+
+ const presentation=publicLibraryDocuments.find(d=>d.id==='era-technology-presentation');
+ assert.equal(presentation.title,'Презентация технологии ЭРА');
+ assert.equal(presentation.type,'Инвестиционная презентация');
+ assert.equal(presentation.downloadName,'ЭРА — Презентация технологии ЭРА.pdf');
+ assert.equal(presentation.relatedPage,'/');
+ assert.equal(presentation.revision,null);
+ assert.equal(presentation.publishedAt,null);
+ assert.deepEqual(filterLibraryDocuments(documentLibrary,{category:'investments',objectType:'project',q:'презентация технологии'}),[presentation]);
+ assert.match(render('/documents/investments'),/data-library-document="era-technology-presentation"/);
+ assert.deepEqual(selectionSummary(documentLibrary,new Set([presentation.id])).selected,[presentation]);
 });
 test('Пять маршрутов используют общий renderer, настоящие PDF и честные пустые категории',async()=>{
  for(const category of documentCategories){

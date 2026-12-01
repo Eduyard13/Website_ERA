@@ -16,7 +16,7 @@ const html=await response.text();assert.ok(html.includes('data-separation03-line
 const version=html.match(/separation-drying\.css\?v=([^"&]+)/)?.[1];assert.ok(version);
 await verifyNativeAsset(base,html,'separatsiya-03','49c2dc8809257195269265638cee51ca2b400b5dac00dbf0d313a98e5a20b325');
 const document=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(entry=>entry.id==='separatsiya-03-technical');
-assert.equal(document.pages,28);assert.equal(document.bytes,5397658);assert.equal(document.sha256,'2b399241ee41e5a792d87ab051f1d764f65faa1071b27bc1950a75024a5b52f6');
+assert.equal(document.pages,28);assert.equal(document.bytes,6136463);assert.equal(document.sha256,'ace008e3b1683fa9013c7c8ec42edd9e94bf293c77c6b793ab957c243cb9c28d');
 const pdf=await fetch(base+'/documents/'+document.file,{cache:'no-store'});assert.equal(pdf.status,200);assert.equal(pdf.headers.get('content-type'),'application/pdf');
 const bytes=Buffer.from(await pdf.arrayBuffer());assert.equal(bytes.length,document.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),document.sha256);
 const manifest=JSON.parse(await readFile(new URL('../../docs/audits/separation-03-assets.json',import.meta.url),'utf8'));
@@ -150,7 +150,7 @@ try{
  assert.equal(await evaluate(`new URL(location.href).searchParams.get('group')`),'Сепарация');
  await load('/documents/technical/');assert.ok(await evaluate(`!!document.querySelector('[data-library-document="separatsiya-03-technical"]')`));
  assert.deepEqual(errors,[],'Published separation-03 console errors');
- console.log(`::notice title=Published separation 03 verified::42/42 badges, leaders and equipment contours at 390 and 1440 px, 37 monitor selections, 7 widths, ${images.size+1} WebP SHA-256 checks, original 28-page PDF (5397658 bytes and SHA-256), live PDF viewer, single diagram and navigator, dimensions, catalogue filter and Back passed. ${url}`);
+ console.log(`::notice title=Published separation 03 verified::42/42 badges, leaders and equipment contours at 390 and 1440 px, 37 monitor selections, 7 widths, ${images.size+1} WebP SHA-256 checks, original 28-page PDF (6136463 bytes and SHA-256), live PDF viewer, single diagram and navigator, dimensions, catalogue filter and Back passed. ${url}`);
 }finally{
  socket?.close();chrome.kill('SIGTERM');await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:150});
 }

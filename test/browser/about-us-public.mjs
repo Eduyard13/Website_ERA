@@ -1,3 +1,4 @@
+import {fetchPublished,assertPublishedResponses} from './public-http.mjs';
 // Smoke-check the actual published company page in Chrome, without extra packages or screenshots.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -10,7 +11,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const base=(process.env.ERA_PREVIEW_URL||process.env.ERA_SITE_URL||'http://127.0.0.1:3000/Website_ERA').replace(/\/$/,'');
 const url=base+'/about-us/';
-const response=await fetch(url,{cache:'no-store'});
+const response=await fetchPublished(url,{cache:'no-store'});
 assert.equal(response.status,200,'Published company page HTTP status');
 const html=await response.text();
 assert.ok(html.includes('От практики переработки — к промышленным технологиям.'),'New company heading');
@@ -20,13 +21,13 @@ assert.doesNotMatch(hero,/BEIER|1998|150\+|500\+|55 000/);
 assert.ok(html.includes('Венрай (Venray)')&&html.includes('Челябинск'));
 assert.doesNotMatch(html,/Фотография будет добавлена|Имя и фамилия|Предварительное название роли/);
 for(const asset of ['assets/css/pages/about/about-us.css','assets/js/components/media-viewer.js','assets/about/projects/chelyabinsk-2021.webp','assets/about/projects/chelyabinsk-2021-768.webp']){
- const resource=await fetch(base+'/'+asset,{cache:'no-store'});assert.equal(resource.status,200,asset);
+ const resource=await fetchPublished(base+'/'+asset,{cache:'no-store'});assert.equal(resource.status,200,asset);
  assert.ok(!resource.headers.get('content-type')?.includes('text/html'),asset+' MIME');
  if(asset.endsWith('.webp')){const bytes=new Uint8Array(await resource.arrayBuffer());assert.equal(new TextDecoder().decode(bytes.slice(0,4)),'RIFF');assert.equal(new TextDecoder().decode(bytes.slice(8,12)),'WEBP');}
 }
 const portraitAssets=[{"destination": "public/assets/about/team/01-engineering.webp", "sha256": "5e3081f2701446a476af4b030724e6dfd9ed19457a4e3526aa4479657ac3726b"}, {"destination": "public/assets/about/team/01-engineering-600.webp", "sha256": "f97635abcaa56e4e9acf6e2f0aa325eee817fedb6aa5de9450866eef9a7be368"}, {"destination": "public/assets/about/team/02-commercial.webp", "sha256": "555f3ef3120334a7c26099cbe52346a9ff7bd63d4added6450769b4b2358790e"}, {"destination": "public/assets/about/team/02-commercial-600.webp", "sha256": "0595627d0cfd9847cd5488923fe3700096b47e830efb2cdefd0315b00e2713f6"}, {"destination": "public/assets/about/team/03-integration.webp", "sha256": "924acd6fdc7d0b4804c7f03d8db11ef2811d28ca6bddf485d1fa1c5abfec494b"}, {"destination": "public/assets/about/team/03-integration-600.webp", "sha256": "cf0ea86f24e9a00b1cd5091f31013b3bb11376964d29bcc25665e89deb2cf521"}];
 for(const asset of portraitAssets){
- const r=await fetch(base+'/'+asset.destination.replace('public/',''),{cache:'no-store'});assert.equal(r.status,200,asset.destination);assert.equal(r.headers.get('content-type')?.split(';')[0],'image/webp');
+ const r=await fetchPublished(base+'/'+asset.destination.replace('public/',''),{cache:'no-store'});assert.equal(r.status,200,asset.destination);assert.equal(r.headers.get('content-type')?.split(';')[0],'image/webp');
  assert.equal(createHash('sha256').update(new Uint8Array(await r.arrayBuffer())).digest('hex'),asset.sha256);
 }
 const binary=process.env.ERA_CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/chromium','/opt/google/chrome/chrome'].find(existsSync);
@@ -41,10 +42,14 @@ try{
  const pages=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();
  socket=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
- let id=0;const pending=new Map(),errors=[];
+ let id=0;const pending=new Map(),errors=[],httpErrors=[];
  socket.addEventListener('message',event=>{
   const message=JSON.parse(event.data);
   if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.text);
+  if(message.method==='Network.responseReceived'){
+   const {url,status}=message.params.response;
+   if(status>=400&&url.startsWith(base+'/'))httpErrors.push({url,status});
+  }
   const request=pending.get(message.id);if(!request)return;pending.delete(message.id);clearTimeout(request.timer);
   if(message.error)request.reject(new Error(message.error.message));else request.resolve(message.result);
  });
@@ -57,18 +62,20 @@ try{
   if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
   return r.result.value;
  };
- const wait=async expression=>{for(let i=0;i<300;i++){if(await evaluate(expression))return;await delay(100);}throw new Error('Public company page condition failed: '+expression);};
+ const wait=async expression=>{for(let i=0;i<300;i++){if(await evaluate(expression))return;await delay(100);}assertPublishedResponses(httpErrors,errors,'HTTP errors while waiting for '+expression);throw new Error('Public company page condition failed: '+expression);};
  const click=selector=>evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
  const sections=['about-us-intro','experience','production-base','projects','engineering','team','working-together','about-us-contact'];
- const snapshot=()=>evaluate(`(()=>{const r=document.querySelector('.about-us-page');return {overflow:document.documentElement.scrollWidth>innerWidth,sections:[...r.querySelectorAll('section')].map(s=>s.id),facts:r.querySelectorAll('.au-company-facts>div').length,profiles:r.querySelectorAll('[data-team-member]').length,ready:r.querySelectorAll('[data-profile-state="ready"]').length,portraitImages:r.querySelectorAll('#team .au-portrait img').length,projectGrids:r.querySelectorAll('.au-projects-grid').length,projectBoxes:[...r.querySelectorAll('.au-projects-grid>.au-project')].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,trailingSpace:b.bottom-e.lastElementChild.getBoundingClientRect().bottom};}),teamBoxes:[...r.querySelectorAll('.au-team-card')].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height};}),previewRatios:[...r.querySelectorAll('.au-project-gallery>.au-gallery-item:first-child img')].map(i=>{const b=i.getBoundingClientRect();return Math.abs(b.width/b.height-i.naturalWidth/i.naturalHeight);}),cards:r.querySelectorAll('.au-engineering-card').length,projects:r.querySelectorAll('.au-project').length,rail:document.querySelectorAll('.page-progress-rail a').length,brokenImages:[...r.querySelectorAll('img')].filter(i=>!i.complete||!i.naturalWidth||!i.alt).map(i=>i.src)}})()`);
- await command('Page.enable');await command('Runtime.enable');
+ const snapshot=()=>evaluate(`(()=>{const r=document.querySelector('.about-us-page');return {overflow:document.documentElement.scrollWidth>innerWidth,sections:[...r.querySelectorAll('section')].map(s=>s.id),facts:r.querySelectorAll('.au-company-facts>div').length,profiles:r.querySelectorAll('[data-team-member]').length,ready:r.querySelectorAll('[data-profile-state="ready"]').length,portraitImages:r.querySelectorAll('#team .au-portrait img').length,projectGrids:r.querySelectorAll('.au-projects-grid').length,projectBoxes:[...r.querySelectorAll('.au-projects-grid>.au-project')].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,trailingSpace:b.bottom-e.lastElementChild.getBoundingClientRect().bottom};}),teamBoxes:[...r.querySelectorAll('.au-team-card')].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height};}),previewRatios:[...r.querySelectorAll('.au-project-gallery>.au-gallery-item:first-child img')].map(i=>{const b=i.getBoundingClientRect();return Math.abs(b.width/b.height-i.naturalWidth/i.naturalHeight);}),cards:r.querySelectorAll('.au-engineering-card').length,projects:r.querySelectorAll('.au-project').length,rail:document.querySelectorAll('.page-progress-rail a').length,brokenImages:[...r.querySelectorAll('img')].filter(i=>!i.complete||!i.naturalWidth||!i.alt).map(i=>i.currentSrc||i.src)}})()`);
+ await command('Page.enable');await command('Runtime.enable');await command('Network.enable');
  for(const width of [320,375,390,600,768,1024,1200,1280,1440,1920]){
   await command('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<768});
   await command('Page.navigate',{url});
   await wait(`document.readyState==='complete'&&document.querySelector('.page-progress-rail a')`);
   await evaluate(`Promise.all([...document.querySelectorAll('.about-us-page img')].map(i=>{i.loading='eager';return i.decode().catch(()=>{});} ))`);
   const state=await snapshot();assert.ok(!state.overflow,'Responsive overflow at '+width);
-  assert.deepEqual(state.sections,sections);assert.equal(state.facts,3);assert.equal(state.profiles,3);assert.equal(state.ready,3);assert.equal(state.portraitImages,3);assert.equal(state.projectGrids,1);assert.equal(state.cards,4);assert.equal(state.projects,2);assert.equal(state.rail,8);assert.deepEqual(state.brokenImages,[]);
+  assert.deepEqual(state.sections,sections);assert.equal(state.facts,3);assert.equal(state.profiles,3);assert.equal(state.ready,3);assert.equal(state.portraitImages,3);assert.equal(state.projectGrids,1);assert.equal(state.cards,4);assert.equal(state.projects,2);assert.equal(state.rail,8);
+  assertPublishedResponses(httpErrors,errors);
+  assert.deepEqual(state.brokenImages,[]);
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('.au-production-gallery img')).every(i=>getComputedStyle(i).objectFit==='cover'&&Math.abs(i.getBoundingClientRect().height-i.closest('.media-open').getBoundingClientRect().height)<1)`),true,'Production previews fill their frames');
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('#team .au-portrait')).every(p=>Math.abs(p.getBoundingClientRect().width/p.getBoundingClientRect().height-.8)<.005)`),true,'Equal portrait ratios');
   const [first,second]=state.projectBoxes;assert.equal(state.projectBoxes.length,2);

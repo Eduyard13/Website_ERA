@@ -29,9 +29,9 @@ const variants=[
 ];
 const files=[...new Map(variants.map(file=>[file.file,file])).values()];
 assert.equal(files.length,24);
-const A4=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(doc=>doc.id==='separatsiya-01-dimensions');
-assert.equal(A4.format,'A4');assert.equal(A4.pages,1);assert.equal(A4.bytes,172617);
-assert.equal(A4.sha256,'db8a8883361184e9c6ac84cc1dc85e5d50128a233c232c15cda7b903de461211');
+const A0=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(doc=>doc.id==='separatsiya-01-dimensions');
+assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,1481809);
+assert.equal(A0.sha256,'fac6013328bdd8600e35f2d6cbd5d969e60a99d50849930384714ce7200fe85c');
 async function verifyFile({file,bytes,sha256},mime){
  const response=await fetch(base+'/'+file,{cache:'no-store',signal:AbortSignal.timeout(25000)});
  assert.equal(response.status,200,file);
@@ -41,14 +41,14 @@ async function verifyFile({file,bytes,sha256},mime){
  assert.equal(createHash('sha256').update(buffer).digest('hex'),sha256,file);
 }
 for(let start=0;start<files.length;start+=6)await Promise.all(files.slice(start,start+6).map(v=>verifyFile(v,'image/webp')));
-await verifyFile({...A4,file:'documents/'+A4.file},'application/pdf');
-await verifyFile({...assembly.source,bytes:3249278},'application/pdf');
+await verifyFile({...A0,file:'documents/'+A0.file},'application/pdf');
+await verifyFile({file:'documents/technical/era-separatsiya-01-mini-technical-description.pdf',bytes:4015451,sha256:'3a4f91b88193b64059759ab7cdc5b45caa133ef305bfc69c066dc88518ddf35c'},'application/pdf');
 const documentation=html.match(/<section[^>]* id="documents">([\s\S]*?)<\/section>/)[1];
 const library=await fetch(base+'/documents/drawings/?objectType=line&product=separatsiya-01',{cache:'no-store'});
 assert.equal(library.status,200);
 for(const markup of [documentation,await library.text()]){
- assert.ok(markup.includes('data-pdf-open="'+A4.id+'"'));
- assert.ok(markup.includes(A4.file+'" download="'));
+ assert.ok(markup.includes('data-pdf-open="'+A0.id+'"'));
+ assert.ok(markup.includes(A0.file+'" download="'));
 }
 
 const binary=process.env.ERA_CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/chromium','/opt/google/chrome/chrome'].find(existsSync);
@@ -349,7 +349,7 @@ try{
  }
  const libraryPage=await command('Page.navigate',{url:library.url});
  assert.ok(libraryPage.loaderId&&!libraryPage.errorText);
- const libraryOpener=`document.querySelector('[data-library-document="${A4.id}"] [data-pdf-open]')`;
+ const libraryOpener=`document.querySelector('[data-library-document="${A0.id}"] [data-pdf-open]')`;
  await wait(`!!${libraryOpener}&&!!document.querySelector('.dl-view-controls:not([hidden])')`);
  await openPdf(libraryOpener);
 
@@ -361,10 +361,10 @@ try{
  await decoded('overall');
  assert.equal(await noDocuments(),true);
  assert.equal(await evaluate(`!${find('[data-base-engineering-center]')}.hasAttribute('data-engineering-ready')&&[...${find('[data-base-engineering-center]')}.querySelectorAll('button')].every(button=>!button.getClientRects().length)`),true);
- assert.ok(await evaluate(`!!document.querySelector('#documents [data-library-document="${A4.id}"] [download]')`));
+ assert.ok(await evaluate(`!!document.querySelector('#documents [data-library-document="${A0.id}"] [download]')`));
  assert.deepEqual(errors,[],'Public BASE engineering center runtime errors');
  assert.deepEqual(badResponses,[],'Published page HTTP errors');
- console.log('::notice title=Published BASE engineering center and line navigation verified::11 views, 24 WebP SHA-256 checks, original A4, lazy loading, retry, swipe, pinch, fullscreen and zoom. All 12 sticky section links work on all four lines at 1440, 768, 390 and 320 px. '+url);
+ console.log('::notice title=Published BASE engineering center and line navigation verified::11 views, 24 WebP SHA-256 checks, original A0, lazy loading, retry, swipe, pinch, fullscreen and zoom. All 12 sticky section links work on all four lines at 1440, 768, 390 and 320 px. '+url);
 }finally{
  socket?.close();chrome.kill('SIGTERM');await delay(250);await rm(profile,{recursive:true,force:true});
 }

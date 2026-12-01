@@ -1,3 +1,4 @@
+import {fetchPublished} from './public-http.mjs';
 // Actual published hot-wash page, original media, PDF and native browser interactions.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -11,17 +12,17 @@ import {auditNativeDiagram,captureNativeDiagram,verifyNativeAsset} from './nativ
 const base=(process.env.ERA_PREVIEW_URL||process.env.ERA_SITE_URL||'http://127.0.0.1:3161').replace(/\/$/,'');
 const compositionPath=`/catalog/lines/moyka-plenki/?v=${process.env.ERA_BUILD_COMMIT||'preview'}#composition`;
 const url=base+compositionPath;
-const response=await fetch(url,{cache:'no-store'});assert.equal(response.status,200);
+const response=await fetchPublished(url,{cache:'no-store'});assert.equal(response.status,200);
 const html=await response.text();assert.ok(html.includes('data-hot-wash-line'));
 const version=html.match(/hot-film-washing\.css\?v=([^"&]+)/)?.[1];assert.ok(version);
 await verifyNativeAsset(base,html,'moyka-plenki','db27ba0e04807449d36fadaf9035b1464a28fe7cfc0c263db82b22eaae65f142');
 const document=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(entry=>entry.id==='moyka-plenki-technical');
-assert.equal(document.pages,22);assert.equal(document.bytes,4430978);assert.equal(document.sha256,'5648714c2f667ddb9d2168803aac50faf927fedbecb5147deebb57b0186a704a');
-const pdf=await fetch(base+'/documents/'+document.file,{cache:'no-store'});assert.equal(pdf.status,200);assert.equal(pdf.headers.get('content-type'),'application/pdf');
+assert.equal(document.pages,22);assert.equal(document.bytes,5175887);assert.equal(document.sha256,'a2097df78eebe947f3a2b4b9d1e34fb3003ef97db4170cc168596636ae30c10b');
+const pdf=await fetchPublished(base+'/documents/'+document.file,{cache:'no-store'});assert.equal(pdf.status,200);assert.equal(pdf.headers.get('content-type'),'application/pdf');
 const bytes=Buffer.from(await pdf.arrayBuffer());assert.equal(bytes.length,document.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),document.sha256);
 const manifest=JSON.parse(await readFile(new URL('../../docs/audits/moyka-plenki-assets.json',import.meta.url),'utf8'));
 for(const asset of [...manifest.assets,...(manifest.catalogCardUpdate?.assets||[])])for(const [file,sha] of [[asset.file,asset.sha256],[asset.smallFile,asset.smallSha256]]){
- const r=await fetch(base+'/assets/'+file,{cache:'no-store'});assert.equal(r.status,200,file);assert.equal(r.headers.get('content-type'),'image/webp');
+ const r=await fetchPublished(base+'/assets/'+file,{cache:'no-store'});assert.equal(r.status,200,file);assert.equal(r.headers.get('content-type'),'image/webp');
  assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'),sha,file);
 }
 const rawAssets=JSON.parse(await readFile(new URL('../../content/lines/hot-wash/hot-wash-raw-assets.json',import.meta.url),'utf8'));
@@ -29,20 +30,20 @@ const album=JSON.parse(await readFile(new URL('../../content/lines/hot-wash/hot-
 const rawDirectory='/assets/lines/moyka-plenki/raw-prepared/';
 for(const {files} of rawAssets){
  await Promise.all(files.map(async ({file,sha256})=>{
-  const r=await fetch(base+rawDirectory+file+'?v='+version,{cache:'no-store'});
+  const r=await fetchPublished(base+rawDirectory+file+'?v='+version,{cache:'no-store'});
   assert.equal(r.status,200,file);assert.equal(r.headers.get('content-type'),'image/webp');
   assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'),sha256,file);
  }));
 }
-for(const path of ['/catalog/lines/','/technology/','/documents/technical/','/media/'])assert.equal((await fetch(base+path,{cache:'no-store'})).status,200,path);
+for(const path of ['/catalog/lines/','/technology/','/documents/technical/','/media/'])assert.equal((await fetchPublished(base+path,{cache:'no-store'})).status,200,path);
 for(const slug of ['separatsiya-01','separatsiya-02','separatsiya-03']){
- const response=await fetch(base+'/catalog/lines/'+slug+'/?v='+version,{cache:'no-store'});
+ const response=await fetchPublished(base+'/catalog/lines/'+slug+'/?v='+version,{cache:'no-store'});
  assert.equal(response.status,200,slug);
  const raw=(await response.text()).match(/<section[^>]* id="raw-materials"[\s\S]*?<\/section>/)?.[0];
  assert.ok(raw,slug);
  assert.equal(/<summary>Как оборудование отделяет эти загрязнения<\/summary>/.test(raw),slug!=='separatsiya-02',slug);
 }
-for(const file of ['assets/css/equipment/hot-wash/hot-film-washing.css','assets/css/equipment/hot-wash/hot-wash-process.css','assets/js/equipment/hot-wash/hot-film-washing.js']){const r=await fetch(base+'/'+file+'?v='+version,{cache:'no-store'});assert.equal(r.status,200,file);assert.ok(!r.headers.get('content-type').includes('text/html'));}
+for(const file of ['assets/css/equipment/hot-wash/hot-film-washing.css','assets/css/equipment/hot-wash/hot-wash-process.css','assets/js/equipment/hot-wash/hot-film-washing.js']){const r=await fetchPublished(base+'/'+file+'?v='+version,{cache:'no-store'});assert.equal(r.status,200,file);assert.ok(!r.headers.get('content-type').includes('text/html'));}
 const binary=process.env.ERA_CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/chromium','/opt/google/chrome/chrome'].find(existsSync);
 if(!binary)throw new Error('Chrome is required to verify public hot-wash line');
 const profile=await mkdtemp(join(tmpdir(),'era-hot-wash-browser-'));

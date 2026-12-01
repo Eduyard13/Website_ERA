@@ -24,7 +24,8 @@ export function lineHeroImage(line){
 }
 
 export function lineDocuments(line){
- return categoryOrder.flatMap(category=>publicLibraryDocuments.filter(document=>document.objectType==='line'&&document.objectSlug===line.slug&&document.category===category));
+ return categoryOrder.flatMap(category=>publicLibraryDocuments.filter(document=>document.objectType==='line'&&document.objectSlug===line.slug&&document.category===category))
+  .map(document=>document.category==='brochures'?{...document,type:'Визитка',title:'Визитка — '+line.title}:document);
 }
 
 export function lineDocumentCards(documents){

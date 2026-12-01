@@ -168,7 +168,7 @@ with sync_playwright() as p:
   pdf.locator('[data-pdf-fit]').click();page.wait_for_function('(old)=>document.querySelector("[data-pdf-scale]").textContent===old',arg=initial)
   if width in [390,1440]:
    with page.expect_download() as info:pdf.locator('[data-pdf-download]').click()
-   path=out/'a0.pdf';info.value.save_as(path);assert sha256(path.read_bytes()).hexdigest()=='8557bce36e8963146ec9fd33d11295c4483e2e4d4106f19ae41e7c50c39f98d0';path.unlink()
+   path=out/'a0.pdf';info.value.save_as(path);assert sha256(path.read_bytes()).hexdigest()=='ec2ca0d42890dd163bc562893bb5b6950b0d359155d5197bd23ee8569a1bb700';path.unlink()
   page.keyboard.press('Escape');assert not pdf.is_visible();assert opener.evaluate('(e)=>document.activeElement===e')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert page.locator('#documents [data-library-document]').count()==3

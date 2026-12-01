@@ -1,3 +1,4 @@
+import {fetchPublished,assertPublishedResponses} from './public-http.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -11,7 +12,7 @@ const base=(process.env.ERA_PREVIEW_URL||process.env.ERA_SITE_URL||'http://127.0
 const url=base+'/catalog/lines/moyka-plenki/?v='+(process.env.ERA_BUILD_COMMIT||'preview')+'#placement';
 const assembly=JSON.parse(await readFile(new URL('../../content/lines/hot-wash/hot-wash-engineering-views.json',import.meta.url),'utf8'));
 const projections=JSON.parse(await readFile(new URL('../../content/lines/shared/line-dimensions-assets.json',import.meta.url),'utf8'))['moyka-plenki'];
-const page=await fetch(url,{cache:'no-store'});
+const page=await fetchPublished(url,{cache:'no-store'});
 assert.equal(page.status,200,url);
 const html=await page.text();
 assert.match(html,/data-hot-wash-engineering-center data-engineering-group="overview" data-engineering-view="v01"/);
@@ -28,19 +29,10 @@ const files=[
  ...assembly.drawingThumbnails.map(view=>({...view,file:'assets/'+view.file})),hall
 ];
 const A0=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(doc=>doc.id==='moyka-plenki-dimensions');
-assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,7428220);
-assert.equal(A0.sha256,'b83934c4ec61b92192056a2f16ef48eae353d1506820f7e8516abf98f38dc2c7');
-async function fetchPublishedAsset(file){
- const retryDelays=[1000,2500,5000];
- for(const pause of [...retryDelays,null]){
-  const response=await fetch(base+'/'+file,{signal:AbortSignal.timeout(25000)});
-  if(pause===null||![429,502,503,504].includes(response.status))return response;
-  await response.body?.cancel();
-  await delay(pause);
- }
-}
+assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,2643819);
+assert.equal(A0.sha256,'633eec1af69f171b0ccb80a5ea8aca26f1ed413099a3d566ecd29799b4ccb8de');
 async function verifyFile({file,bytes,sha256},mime){
- const response=await fetchPublishedAsset(file);
+ const response=await fetchPublished(base+'/'+file);
  assert.equal(response.status,200,file);
  assert.equal(response.headers.get('content-type')?.split(';')[0],mime,file);
  const buffer=Buffer.from(await response.arrayBuffer());
@@ -53,7 +45,7 @@ for(let start=0;start<files.length;start+=concurrentDownloads){
 }
 await verifyFile({...A0,file:'documents/'+A0.file},'application/pdf');
 const documentation=html.match(/<section[^>]* id="documents">([\s\S]*?)<\/section>/)[1];
-const library=await fetch(base+'/documents/drawings/?objectType=line&product=moyka-plenki',{cache:'no-store'});
+const library=await fetchPublished(base+'/documents/drawings/?objectType=line&product=moyka-plenki',{cache:'no-store'});
 assert.equal(library.status,200);
 for(const markup of [documentation,await library.text()]){
  assert.ok(markup.includes('data-pdf-open="'+A0.id+'"'));
@@ -112,6 +104,7 @@ try{
  const click=selector=>evaluate(find(selector)+'.click()');
  const wait=async condition=>{
   for(let i=0;i<230;i++){if(await evaluate(condition))return;await delay(100);}
+  assertPublishedResponses(badResponses,errors,'HTTP errors while waiting for '+condition);
   throw new Error('Engineering center condition failed: '+condition);
  };
  const decoded=async id=>wait(`(()=>{const i=${find('[data-engineering-image]')};return i.dataset.engineeringLoadedView===${JSON.stringify(id)}&&i.complete&&i.naturalWidth>0&&${find('[data-engineering-viewport]')}.getAttribute('aria-busy')!=='true'})()`);
@@ -348,7 +341,7 @@ try{
  assert.equal(await evaluate(`!${find('[data-hot-wash-engineering-center]')}.hasAttribute('data-engineering-ready')&&[...${find('[data-hot-wash-engineering-center]')}.querySelectorAll('button')].every(button=>!button.getClientRects().length)`),true);
  assert.ok(await evaluate(`!!document.querySelector('#documents [data-library-document="${A0.id}"] [download]')`));
  assert.deepEqual(errors,[],'Public hot-wash engineering center runtime errors');
- assert.deepEqual(badResponses,[],'Published page HTTP errors');
+ assertPublishedResponses(badResponses,errors);
  console.log('::notice title=Published hot-wash engineering center verified::31 views at 1440, 768, 390 and 320 px, 90 WebP SHA-256 checks, original A0 from documentation and library, hall, glass, isolated fields, lazy loading, retry, keyboard, swipe, pinch, fullscreen, zoom and no-JS passed. '+url);
 }finally{
  socket?.close();chrome.kill('SIGTERM');await delay(250);await rm(profile,{recursive:true,force:true});

@@ -73,7 +73,7 @@ with sync_playwright() as p:
  page.wait_for_function('document.querySelector("[data-pdf-status]").textContent==="Страница 28 из 28"')
  with page.expect_download() as download:dialog.locator('[data-pdf-download]').click()
  pdf=Path(download.value.path()).read_bytes()
- assert len(pdf)==5397658 and hashlib.sha256(pdf).hexdigest()=='2b399241ee41e5a792d87ab051f1d764f65faa1071b27bc1950a75024a5b52f6'
+ assert len(pdf)==6136463 and hashlib.sha256(pdf).hexdigest()=='ace008e3b1683fa9013c7c8ec42edd9e94bf293c77c6b793ab957c243cb9c28d'
  page.keyboard.press('Escape');expect(opener).to_be_focused()
  expect(page.locator('#line03-view-reverse-tab')).to_have_count(0)
  expect(root).to_be_visible()

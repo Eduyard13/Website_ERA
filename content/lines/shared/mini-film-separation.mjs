@@ -8,8 +8,8 @@ export const miniFilmSeparationDocument={
  type:'Техническое описание линии',category:'technical',
  file:'technical/era-separatsiya-01-mini-technical-description.pdf',
  downloadName:'ЭРА — Мини-линия сухой сепарации плёнок и пакетов.pdf',
- sourceName:'ТО Линия Сепарации Пленок (мини).pdf',pages:14,bytes:3249278,
- sha256:'07e383f99d3abd1049d4b1ff4472749a510005311558993e46ea87e0409a3a3d',
+ sourceName:"ТО Линия Сепарации Пленок (базовая) — ЭРА.pdf",pages:14,bytes:4015451,
+ sha256:'3a4f91b88193b64059759ab7cdc5b45caa133ef305bfc69c066dc88518ddf35c',
 };
 
 export const miniFilmSeparation={

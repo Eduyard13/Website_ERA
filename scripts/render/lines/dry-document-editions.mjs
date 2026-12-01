@@ -1,6 +1,6 @@
 import {documentFileMeta} from '../documents/documents.mjs';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const editions=[['brochures','Брошюра'],['technical','Техническое описание'],['drawings','Габаритный чертёж']];
+const editions=[['brochures','Визитка'],['technical','Техническое описание'],['drawings','Габаритный чертёж']];
 const names={'separatsiya-01':'BASE','separatsiya-02':'PRO','separatsiya-03':'PREMIUM','moyka-plenki':'HOT-WASH'};
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>';
 const download='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M5 18v3h14v-3"/></svg>';
@@ -11,7 +11,7 @@ function edition(d,label){
 }
 export function renderDryDocumentEditions(line,documents){
  const name=names[line.slug];if(!name)throw new Error('Unexpected line: '+line.slug);
- const selected=editions.flatMap(([category,label])=>{const d=documents.find(d=>d.objectSlug===line.slug&&d.category===category&&d.file&&d.cover);return d?[[d,line.slug==='separatsiya-01'&&category==='drawings'?'Габаритная схема':label]]:[]});
+ const selected=editions.flatMap(([category,label])=>{const d=documents.find(d=>d.objectSlug===line.slug&&d.category===category&&d.file&&d.cover);return d?[[d,d.kind==='branded-raster-a0'?`${label} (${d.format})`:label]]:[]});
  const extra=documents.length-selected.length;
  const footer=line.slug==='moyka-plenki'?'Все материалы <strong>линии горячей мойки</strong>':'Все материалы комплектации <strong>'+name+'</strong>';
  return '<section class="section dry-document-editions" id="documents"><div class="edition-showcase" data-dry-document-editions="'+name+'"><div class="edition-heading"><div><p class="eyebrow">ЭРА / ТЕХНИЧЕСКИЕ ИЗДАНИЯ</p><h2>Проект в документах.</h2></div><p class="edition-intro">Оригинальные материалы для технического и коммерческого изучения.</p></div><div class="edition-grid">'+selected.map(([d,label])=>edition(d,label)).join('')+'</div><div class="edition-footer"><div><p>'+footer+'</p>'+(extra>0?'<small>Ещё '+extra+' в библиотеке</small>':'')+'</div><a class="edition-library" href="/documents/?objectType=line&amp;product='+escape(line.slug)+'">В библиотеку '+arrow+'</a></div></div></section>';

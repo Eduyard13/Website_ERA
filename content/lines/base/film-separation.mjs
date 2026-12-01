@@ -7,8 +7,8 @@ export const filmSeparationDocument={
  type:'Техническое описание линии',category:'technical',
  file:'technical/era-separatsiya-01-technical-description.pdf',
  downloadName:'ЭРА — Линия сухой сепарации плёнок и пакетов.pdf',
- sourceName:'ТО Линия Сепарации Пленок.pdf',pages:32,bytes:9616515,
- sha256:'d9a4a879a62cfa9601eba6b54e0a12977e063709192c18841730e1055014d39e',
+ sourceName:"ТО Линия Сепарации Пленок — ЭРА.pdf",pages:32,bytes:10384834,
+ sha256:'919af9f27b6dd215a552d826fbec0fce21db41c53343b405fed1a107984fa7ba',
 };
 
 export const filmSeparation={

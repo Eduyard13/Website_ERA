@@ -46,10 +46,12 @@ test('Все 44 WebP, размеры, исходный PDF и единствен
   assert.ok(asset.smallWidth<=768&&asset.smallWidth<=asset.width);
  }
  const pdf=await readFile('public/documents/'+hotWashDocument.file);
- assert.equal(pdf.length,4430978);assert.equal(hash(pdf),'5648714c2f667ddb9d2168803aac50faf927fedbecb5147deebb57b0186a704a');assert.equal(hotWashDocument.pages,22);
+ assert.equal(pdf.length,5175887);assert.equal(hash(pdf),'a2097df78eebe947f3a2b4b9d1e34fb3003ef97db4170cc168596636ae30c10b');assert.equal(hotWashDocument.pages,22);
  const docs=publicLibraryDocuments.filter(d=>d.objectSlug==='moyka-plenki');assert.deepEqual(docs.map(d=>d.id).sort(),['moyka-plenki-brochure','moyka-plenki-dimensions','moyka-plenki-technical']);
- assert.equal(hash(await readFile('public/assets/'+manifest.documentCover.file)),manifest.documentCover.sha256);
- assert.equal(manifest.documentCover.sourceSha256,hotWashDocument.sha256);
+ const approvedCover=JSON.parse(await readFile('test/fixtures/documents-1.0.1.json'))['moyka-plenki-technical'].cover;
+ assert.equal(hash(await readFile('public/assets/'+manifest.documentCover.file)),approvedCover.sha256);
+ assert.equal(approvedCover.sourceSha256,hotWashDocument.sha256);
+ assert.equal(manifest.documentCover.sourceSha256,'5648714c2f667ddb9d2168803aac50faf927fedbecb5147deebb57b0186a704a');
 });
 test('Спецификация содержит 37 проектных позиций, узлы и количества имеют точные соответствия',()=>{
  assert.deepEqual(hotWashSpecification.map(s=>s.position),Array.from({length:37},(_,i)=>i+1));

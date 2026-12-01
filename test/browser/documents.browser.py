@@ -85,6 +85,10 @@ with sync_playwright() as p:
   page.wait_for_function('(pages)=>document.querySelector("[data-pdf-status]").textContent==="Страница 1 из "+pages',arg=d['pages'],timeout=30000)
   assert page.locator('[data-pdf-canvas]').evaluate('(e)=>e.width>100&&e.height>100')
   assert len(page.workers)<=1
+  if d['id']=='era-technology-presentation':
+   page.locator('[data-pdf-page]').fill('16');page.locator('[data-pdf-page]').press('Enter')
+   page.wait_for_function('document.querySelector("[data-pdf-status]").textContent==="Страница 16 из 16"',timeout=30000)
+   assert page.locator('[data-pdf-next]').is_disabled()
   with page.expect_download() as download_info:page.locator('#pdf-viewer [data-pdf-download]').click()
   download=download_info.value;path=out/(d['id']+'.pdf');download.save_as(path)
   assert sha256(path.read_bytes()).hexdigest()==d['sha256'];path.unlink()
@@ -95,13 +99,13 @@ with sync_playwright() as p:
   assert len(page.workers)==0,('worker leaked',d['id'])
   report['pdf'].append(d['id']);print('PDF checked:',d['id'],flush=True)
  print(f'All {len(docs)} PDF first pages rendered; downloads preserve SHA; workers released: OK',flush=True)
- page.locator('[data-select-mode]').click();small=[next(d for d in docs if d['id']=='separatsiya-02-dimensions-a0'),min((d for d in docs if d['id']!='separatsiya-02-dimensions-a0'),key=lambda d:d['bytes'])]
- for d in small:page.locator('[data-select-document="'+d['id']+'"]').check()
+ page.locator('[data-select-mode]').click();selection=[next(d for d in docs if d['id']==id) for id in ('era-technology-presentation','separatsiya-02-dimensions-a0')]
+ for d in selection:page.locator('[data-select-document="'+d['id']+'"]').check()
  with page.expect_download() as download_info:page.locator('[data-download-selected]').click()
  download=download_info.value;zip_path=out/'selected.zip';download.save_as(zip_path)
  with ZipFile(zip_path) as archive:
   assert len(archive.namelist())==2
-  assert {sha256(archive.read(n)).hexdigest() for n in archive.namelist()}=={d['sha256'] for d in small}
+  assert {sha256(archive.read(n)).hexdigest() for n in archive.namelist()}=={d['sha256'] for d in selection}
  zip_path.unlink();page.locator('[data-clear-selected]').click();total=0;oversized=[]
  for d in sorted(docs,key=lambda d:d['bytes'],reverse=True):
   page.locator('[data-select-document="'+d['id']+'"]').check();oversized.append(d);total+=d['bytes']

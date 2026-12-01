@@ -1,6 +1,6 @@
 {
   "base": "3ee697be21a242d7357f6e202cd7204b69ce1b4c",
-  "registry": "76ab9e3f408a5350f73cc15638e2bbf254e706bd6acef2038e95bfedb4b092db",
+  "registry": "58f90c11bc88c8b37bde6f7637dc8f615cd00e3f9e843899495f348efa0067b6",
   "nodeCards": [
     {
       "slug": "predvaritelnyy-izmelchitel",
@@ -70,18 +70,18 @@
     }
   ],
   "details": {
-    "/catalog/equipment/predvaritelnyy-izmelchitel": "91fb31b7967375280ac3d77113a6ff163697bf72bb4e9e6fe2fbbf52e2472456",
-    "/catalog/equipment/predvaritelnyy-raspushitel": "67a94f72f72d01c0982f61941420838b40f0d217040235d0c7f79e0e48e82468",
-    "/catalog/equipment/ballisticheskiy-separator": "cc8bbbd9051e7ec4d267246b8616a63cc6e18021193bb2d6fc4d29a1bcafc2ab",
-    "/catalog/equipment/rotornyy-raspushitel": "50e40d72d03427945743d248e2d8e3b50c1f61700980f2f004e882e1b8b0d8eb",
-    "/catalog/equipment/bunker-nakopitel": "3c309f91b59cf01e7c51c222917f992a37f4593f797377f389533fbf32ff75f7",
-    "/catalog/equipment/vertikalno-rotornyy-izmelchitel": "f0c0d385394c1a174ac90da7c33d2831c6088bd979cad33472c35bb026e6f620",
-    "/catalog/equipment/plenochnyy-flotator": "d3dee13af1ab01dc19c9f38450fefb9e13286369253285700fab8a09fa243aa0",
-    "/catalog/equipment/rotornaya-tsentrifuga": "452828e9991199963d1f65ae24c46719731c737e172b692b8bbe631b24d832db",
-    "/catalog/equipment/vintovoy-press": "655f33fe4db90697193167a4ddc2f03d487f842f3c1b75445ce2bee684fcf819",
-    "/catalog/equipment/kapsulyator": "dfeedb9d5355633258abd8def29dfd0f26547c0b80f9a0d2ab26833798a2ea99",
-    "/catalog/equipment/ochistka-stokov": "27d5d9627071e10bf92bdae50a956c39212c20451fb958e4f4a79306137922f5",
-    "/catalog/equipment/rama-napolnitel": "b6c7da12ade5262acc4b867e5e553b52b7c1ecd179280192c373b8893b881027",
+    "/catalog/equipment/predvaritelnyy-izmelchitel": "d1e411561ff84dc2e72247271313f0c5c67b0ed1c0d9bdb724caef9383b927b1",
+    "/catalog/equipment/predvaritelnyy-raspushitel": "9dc1753dbacbf461e1cfe9047c07f82db0610ab097c30f98a20ee3f7a7973078",
+    "/catalog/equipment/ballisticheskiy-separator": "e0f2c12abb9531a1e81c8078752dd13d5a063da59d8740542d22987b8435a389",
+    "/catalog/equipment/rotornyy-raspushitel": "0d3b8005cd7dde03a11a719000b1001954a0d56f27047d907378b499abd5e050",
+    "/catalog/equipment/bunker-nakopitel": "197471c3ca27af798cf69e9896582eb4f0f99c582c183284b239c4a745aa31f4",
+    "/catalog/equipment/vertikalno-rotornyy-izmelchitel": "92fc06ad5e14f82e055ef24ea1ecd45d89c96412bb6d7562d8cc7a33cb08b947",
+    "/catalog/equipment/plenochnyy-flotator": "cb1abdda13bf100b51949bacb8c1b73adc0bf73a7d4e1c4fae50adb1219c62bc",
+    "/catalog/equipment/rotornaya-tsentrifuga": "88372257a7ced71c835cf3eb4eca856d0322178744cc48c7b77b775fcd45ec41",
+    "/catalog/equipment/vintovoy-press": "febe9c1b7ed60774c361ff9964798841b96c022643b12bf5e5876e890b728ac3",
+    "/catalog/equipment/kapsulyator": "2d8cde29e0f75f701395324c83325c5a16228984f10ccf96e4b1e8f81a35c022",
+    "/catalog/equipment/ochistka-stokov": "08d8c0cbbd6963c06e2257524b434624d732f79e2ad2f7fd16e7928301b798d4",
+    "/catalog/equipment/rama-napolnitel": "0e0688d42f98d1512bfbcdb06d30868fab8fefcc75d481611c23a1b01716599b",
     "/catalog/lines/separatsiya-01": "316372f46950ad09946bb58bfae2dd9babf7f862ee539ef145242c086e8f5f8c",
     "/catalog/lines/separatsiya-02": "07c92cd598f1a2b8c2a09f061355bd9578f5004fbfc6da8d9623ca5a3f447991"
   },

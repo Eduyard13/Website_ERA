@@ -1,3 +1,4 @@
+import {fetchPublished,assertPublishedResponses} from './public-http.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -11,7 +12,7 @@ const base=(process.env.ERA_PREVIEW_URL||process.env.ERA_SITE_URL||'http://127.0
 const url=base+'/catalog/lines/separatsiya-03/?v='+(process.env.ERA_BUILD_COMMIT||'preview')+'#placement';
 const assembly=JSON.parse(await readFile(new URL('../../content/lines/premium/premium-engineering-views.json',import.meta.url),'utf8'));
 const projections=JSON.parse(await readFile(new URL('../../content/lines/shared/line-dimensions-assets.json',import.meta.url),'utf8'))['separatsiya-03'];
-const page=await fetch(url,{cache:'no-store'});
+const page=await fetchPublished(url,{cache:'no-store'});
 assert.equal(page.status,200,url);
 const html=await page.text();
 assert.match(html,/data-premium-engineering-center data-engineering-group="overview" data-engineering-view="v01"/);
@@ -27,10 +28,10 @@ const files=[
  ...assembly.drawingThumbnails.map(view=>({...view,file:'assets/'+view.file})),hall
 ];
 const A0=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(doc=>doc.id==='separatsiya-03-dimensions');
-assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,4016723);
-assert.equal(A0.sha256,'d19c0e028f486765df3ab18b2a1070fc5fe01e3d208f2caabfc1e3b2138a59f6');
+assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,3069313);
+assert.equal(A0.sha256,'7882b9960d72fbf60c4bbcb4aaea743240ee270f77729cc9b8cbdc28d5a9619d');
 async function verifyFile({file,bytes,sha256},mime){
- const response=await fetch(base+'/'+file,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+ const response=await fetchPublished(base+'/'+file,{cache:'no-store',signal:AbortSignal.timeout(25000)});
  assert.equal(response.status,200,file);
  assert.equal(response.headers.get('content-type')?.split(';')[0],mime,file);
  const buffer=Buffer.from(await response.arrayBuffer());
@@ -40,7 +41,7 @@ async function verifyFile({file,bytes,sha256},mime){
 for(let start=0;start<files.length;start+=6)await Promise.all(files.slice(start,start+6).map(v=>verifyFile(v,'image/webp')));
 await verifyFile({...A0,file:'documents/'+A0.file},'application/pdf');
 const documentation=html.match(/<section[^>]* id="documents">([\s\S]*?)<\/section>/)[1];
-const library=await fetch(base+'/documents/drawings/?objectType=line&product=separatsiya-03',{cache:'no-store'});
+const library=await fetchPublished(base+'/documents/drawings/?objectType=line&product=separatsiya-03',{cache:'no-store'});
 assert.equal(library.status,200);
 for(const markup of [documentation,await library.text()]){
  assert.ok(markup.includes('data-pdf-open="'+A0.id+'"'));
@@ -99,6 +100,7 @@ try{
  const click=selector=>evaluate(find(selector)+'.click()');
  const wait=async condition=>{
   for(let i=0;i<230;i++){if(await evaluate(condition))return;await delay(100);}
+  assertPublishedResponses(badResponses,errors,'HTTP errors while waiting for '+condition);
   throw new Error('Engineering center condition failed: '+condition);
  };
  const decoded=async id=>wait(`(()=>{const i=${find('[data-engineering-image]')};return i.dataset.engineeringLoadedView===${JSON.stringify(id)}&&i.complete&&i.naturalWidth>0&&${find('[data-engineering-viewport]')}.getAttribute('aria-busy')!=='true'})()`);
@@ -316,7 +318,7 @@ try{
  assert.equal(await evaluate(`!${find('[data-premium-engineering-center]')}.hasAttribute('data-engineering-ready')&&[...${find('[data-premium-engineering-center]')}.querySelectorAll('button')].every(button=>!button.getClientRects().length)`),true);
  assert.ok(await evaluate(`!!document.querySelector('#documents [data-library-document="${A0.id}"] [download]')`));
  assert.deepEqual(errors,[],'Public PREMIUM engineering center runtime errors');
- assert.deepEqual(badResponses,[],'Published page HTTP errors');
+ assertPublishedResponses(badResponses,errors);
  console.log('::notice title=Published PREMIUM engineering center verified::25 views at 1440, 768, 390 and 320 px, 73 WebP SHA-256 checks, original A0 from documentation and library, hall, glass, isolated fields, lazy loading, retry, keyboard, swipe, pinch, fullscreen, zoom and no-JS passed. '+url);
 }finally{
  socket?.close();chrome.kill('SIGTERM');await delay(250);await rm(profile,{recursive:true,force:true});

@@ -33,7 +33,9 @@ test('BASE shares the three engineering tabs with nine source views and two dime
 
 test('BASE projections and crops match the reviewed PDF source and published asset dimensions',async()=>{
  const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
- assert.equal(hash(await readFile('public/'+registry.source.file)),registry.source.sha256);
+ // The existing projections were cut from the preceding edition of the technical description.
+ assert.equal(registry.source.sha256,'07e383f99d3abd1049d4b1ff4472749a510005311558993e46ea87e0409a3a3d');
+ assert.equal(hash(await readFile('public/'+registry.source.file)),'3a4f91b88193b64059759ab7cdc5b45caa133ef305bfc69c066dc88518ddf35c');
  assert.deepEqual(registry.source.drawings,{page:11,xref:65,width:1659,height:1896});
  const variants=registry.views.flatMap(view=>['thumb','display','full'].map(key=>({...view[key],file:prefix+view[key].file})));
  for(const asset of new Map([...variants,...assets,...registry.drawingThumbnails].map(v=>[v.file,v])).values()){

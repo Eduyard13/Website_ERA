@@ -25,8 +25,8 @@ export const drySeparationOverview={
  document:{
   title:'Обзор комплектации PRO',
   file:'brochures/era-separatsiya-02-overview.pdf',
-  pages:3,bytes:4022808,
-  sha256:'80876c22af16480aafa298b7a0630b26c2a88a9341d577867300a49e7b58a068',
+  pages:3,bytes:4004841,
+  sha256:'1f9ee772ba537dcda75907639927db44f4dae75831fe2220f5b261141fef37a5',
   downloadName:'ЭРА — Визитка линии сухой сепарации плёнок и пакетов.pdf',
  },
 };

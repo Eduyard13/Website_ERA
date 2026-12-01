@@ -17,7 +17,7 @@ const frames=[...placement.matchAll(/<li><button class="pec-thumb"[\s\S]*?data-e
 const drawings=linePlacement['separatsiya-03'].views;
 const drawingId='separatsiya-03-dimensions';
 const pdf='drawings/era-separatsiya-03-dimensions-a0.pdf';
-const originalHash='d19c0e028f486765df3ab18b2a1070fc5fe01e3d208f2caabfc1e3b2138a59f6';
+const originalHash='7882b9960d72fbf60c4bbcb4aaea743240ee270f77729cc9b8cbdc28d5a9619d';
 
 test('Центр PREMIUM сохраняет три вкладки, утверждённый порядок всех 25 видов и фактические габариты',()=>{
  const overview=['v01','v01a','v02','v02a','v03','v03a','v04','v04a','v05','v06','v07','v08','v09'];
@@ -93,7 +93,7 @@ test('Действия с оригинальным А0 находятся в д�
   assert.ok(markup.includes(`${pdf}" download="`));
  }
  const bytes=await readFile('public/documents/'+pdf);
- assert.equal(bytes.length,4016723);
+ assert.equal(bytes.length,3069313);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),originalHash);
 });
 

@@ -30,8 +30,8 @@ test('Исходный PDF на 28 страницах и все извлечён
  const manifest=JSON.parse(await readFile('docs/audits/separation-03-assets.json'));
  assert.equal(manifest.assets.length,32);assert.equal(manifest.sourcePdf.pages,28);
  assert.equal(manifest.sourceCover.sha256,'05c4028ab2c1a6b239d498443575fa996e236a80d1dfe9b6ef71000b9deb609c');
- const pdf=await readFile('public/documents/'+separation03Document.file);assert.equal(pdf.length,5397658);
- assert.equal(hash(pdf),'2b399241ee41e5a792d87ab051f1d764f65faa1071b27bc1950a75024a5b52f6');
+ const pdf=await readFile('public/documents/'+separation03Document.file);assert.equal(pdf.length,6136463);
+ assert.equal(hash(pdf),'ace008e3b1683fa9013c7c8ec42edd9e94bf293c77c6b793ab957c243cb9c28d');
  for(const a of manifest.assets){
   assert.ok(a.sourcePage===null||a.sourcePage>=1&&a.sourcePage<=28);
   if(a.sourcePage!==null)assert.ok(Number.isInteger(a.sourceXref)&&a.sourceXref>0);

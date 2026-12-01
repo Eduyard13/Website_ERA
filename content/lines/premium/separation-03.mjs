@@ -6,8 +6,8 @@ export const separation03Document={
  title:'Техническое описание линии PREMIUM',type:'Техническое описание линии',
  description:'Расширенная комплектация: две баллистические ступени, роторная сушка, 37 позиций, сортировка, накопление и выдача тюков.',
  file:'technical/era-separatsiya-03-technical-description.pdf',downloadName:'ЭРА — Линия сухой сепарации и сушки плёнок и пакетов.pdf',
- sourceName:'ERA_Dry_Separation_and_Drying_Line.pdf',pages:28,bytes:5397658,
- sha256:'2b399241ee41e5a792d87ab051f1d764f65faa1071b27bc1950a75024a5b52f6',revision:'18.11.2026',
+ sourceName:"ТО Линия Сепарации и Сушки Пленок — ЭРА.pdf",pages:28,bytes:6136463,
+ sha256:'ace008e3b1683fa9013c7c8ec42edd9e94bf293c77c6b793ab957c243cb9c28d',revision:'18.11.2026',
 };
 
 export const separation03Staff={primary:3,operators:1,forkliftDrivers:2,sorters:'2–10',total:'5–13'};

@@ -98,9 +98,12 @@ jobs:
             test/browser/hot-wash-public.mjs
             test/browser/separation-03-public.mjs
             test/browser/native-diagram-audit.mjs
+            test/browser/public-http.mjs
+            test/browser/run-published-check.mjs
             docs/audits/separation-03-assets.json
             docs/audits/moyka-plenki-assets.json
             test/fixtures/catalog-preserved.json
+            test/fixtures/documents-1.0.1.json
           sparse-checkout-cone-mode: false
       - name: Verify public site
         env:
@@ -115,19 +118,28 @@ jobs:
           revisions = json.loads(os.environ['ERA_ASSET_REVISIONS'])
           asset_paths = json.loads(Path('content/shared/browser-assets.json').read_text())['paths']
           catalogue_covers = json.loads(Path('content/equipment/line-catalogue-covers.json').read_text())
+          approved_documents = json.loads(Path('test/fixtures/documents-1.0.1.json').read_text())
 
           base = os.environ['ERA_SITE_URL'].rstrip('/') + '/'
 
-          def fetch(path, binary=False):
+          def fetch(path, binary=False, limit=None):
               url = urljoin(base, path)
               request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
-              with urllib.request.urlopen(request, timeout=25) as response:
-                  if response.status != 200:
-                      raise RuntimeError(f'{url}: HTTP {response.status}')
-                  if response.headers.get_content_type() in ('text/html','application/pdf') and re.search(r'noindex|nofollow|\bnone\b', response.headers.get('X-Robots-Tag',''), re.I):
-                      raise RuntimeError(f'{url}: restrictive X-Robots-Tag')
-                  data = response.read(32_000_000 if binary else 4_000_000)
-                  return response.headers.get_content_type(), data if binary else data.decode('utf-8')
+              for pause in (1, 2.5, 5, 0):
+                  try:
+                      with urllib.request.urlopen(request, timeout=25) as response:
+                          if response.status != 200:
+                              raise RuntimeError(f'{url}: HTTP {response.status}')
+                          if response.headers.get_content_type() in ('text/html','application/pdf') and re.search(r'noindex|nofollow|\bnone\b', response.headers.get('X-Robots-Tag',''), re.I):
+                              raise RuntimeError(f'{url}: restrictive X-Robots-Tag')
+                          data = response.read(limit if limit is not None else (32_000_000 if binary else 4_000_000))
+                          return response.headers.get_content_type(), data if binary else data.decode('utf-8')
+                  except urllib.error.HTTPError as error:
+                      if not pause or error.code not in (429, 502, 503, 504):
+                          raise
+                      error.close()
+                      print(f'{url}: HTTP {error.code}, retry in {pause} seconds', flush=True)
+                      time.sleep(pause)
 
           def check_asset(page, name):
               item = revisions[name]
@@ -198,9 +210,16 @@ jobs:
                   check_asset(library, 'document-library.js')
                   data = json.loads(re.search(r'<script type="application/json" id="document-library-data">(.*?)</script>', library, re.S).group(1))
                   documents = [d for d in data['documents'] if d['access'] == 'public' and d['status'] == 'published']
-                  if len(documents) < 27 or len({d['file'] for d in documents}) != len(documents):
+                  if len(documents) != 37 or len({d['file'] for d in documents}) != len(documents) or sum(d['pages'] for d in documents) != 240:
                       raise RuntimeError('The public PDF index is incomplete or duplicated')
                   by_id = {d['id']: d for d in documents}
+                  if by_id.keys() != approved_documents.keys():
+                      raise RuntimeError('Published PDF IDs differ from the approved release')
+                  for document_id, expected in approved_documents.items():
+                      d = by_id[document_id]
+                      for key in ('file', 'objectType', 'objectSlug', 'category', 'pages', 'bytes', 'sha256', 'format'):
+                          if d.get(key) != expected.get(key):
+                              raise RuntimeError(f'Published PDF metadata mismatch: {document_id} / {key}')
                   if by_id['separatsiya-02-technical']['objectSlug'] != 'separatsiya-02' or by_id['separatsiya-01-mini-technical']['objectSlug'] != 'separatsiya-01':
                       raise RuntimeError('Line PDF ownership is incorrect')
                   for category in data['categories']:
@@ -209,6 +228,8 @@ jobs:
                           raise RuntimeError('Category route is missing: ' + category['id'])
                       if 'data-library-layout="compact"' not in category_page or 'data-context-navigation' not in category_page or 'class="dl-category-grid"' in category_page:
                           raise RuntimeError('Compact category navigation is missing: ' + category['id'])
+                      if category['id'] == 'investments' and 'data-library-document="era-technology-presentation"' not in category_page:
+                          raise RuntimeError('The 16-page investment presentation is missing')
                   if 'class="dl-hero"' not in library or 'class="dl-category-grid"' not in library or 'data-document-card-style="technical-archive"' not in library:
                       raise RuntimeError('Landing library or Technical Archive cards are missing')
                   for nested in ('catalog/equipment/ballisticheskiy-separator/', 'catalog/lines/separatsiya-01/', 'catalog/lines/separatsiya-02/'):
@@ -275,12 +296,11 @@ jobs:
                           raise RuntimeError('Titanium or construction WebP is missing: ' + image_path)
                   print('::notice title=Titanium Gallery verified::Titanium hero and responsive WebP, light 01-27 construction display, five linked equipment cards and five unchanged catalogue images are published. Line and both catalogue routes return HTTP 200.')
                   line_checks = {
-                      'separatsiya-01': (('separatsiya-01-brochure', 'separatsiya-01-mini-technical', 'separatsiya-01-dimensions'), ('225', '157,5'), 'A4', 2),
+                      'separatsiya-01': (('separatsiya-01-brochure', 'separatsiya-01-mini-technical', 'separatsiya-01-dimensions'), ('225', '157,5'), 'A0', 2),
                       'separatsiya-02': (('separatsiya-02-overview', 'separatsiya-02-technical', 'separatsiya-02-dimensions-a0'), ('405,2', '283,64'), 'A0', 4),
                       'separatsiya-03': (('separatsiya-03-brochure', 'separatsiya-03-technical', 'separatsiya-03-dimensions'), ('642,4', '449,68'), 'A0', 3),
                       'moyka-plenki': (('moyka-plenki-brochure', 'moyka-plenki-technical', 'moyka-plenki-dimensions'), ('1 271,70', '890,19'), 'A0', 4),
                   }
-                  checked_pdfs = ['ballisticheskiy-separator-brochure']
                   line_hero_covers = {
                       'separatsiya-01': 'separatsiya-01-mini/catalog-cover-navy.webp',
                       'separatsiya-02': 'separatsiya-01/catalog-cover.webp',
@@ -298,7 +318,6 @@ jobs:
                               raise RuntimeError('Line PDF ownership is incorrect: ' + document_id)
                       if by_id[expected_docs[0]]['pages'] != 3 or by_id[expected_docs[2]]['pages'] != 1 or by_id[expected_docs[2]]['format'] != drawing_format:
                           raise RuntimeError('Brochure or drawing format is incorrect: ' + slug)
-                      checked_pdfs.extend(expected_docs)
                       specs = re.search(r'<section[^>]* id="specs">(.*?)</section>', line_page, re.S).group(1)
                       if 'class="line-more line-power-details" data-keep-open>' not in specs or any(f'<strong>{value} <small>кВт</small>' not in specs for value in power):
                           raise RuntimeError('Line power summary is incorrect: ' + slug)
@@ -306,12 +325,14 @@ jobs:
                       if placement.count('data-dimension-tab="') != tabs:
                           raise RuntimeError('Line drawing projections are incomplete: ' + slug)
                       documentation = re.search(r'<section[^>]* id="documents">(.*?)</section>', line_page, re.S).group(1)
+                      if '<h3>Визитка</h3>' not in documentation or '<h3>Брошюра</h3>' in documentation:
+                          raise RuntimeError('The line visit card label is incorrect: ' + slug)
                       if re.search(r'<a\b|\s(?:href|target|download|data-pdf-open)=|pec-document', placement):
                           raise RuntimeError('Engineering center contains document actions: ' + slug)
                       if f'data-pdf-open="{expected_docs[2]}"' not in documentation or by_id[expected_docs[2]]['file'] + '" download=' not in documentation:
                           raise RuntimeError('The original drawing PDF is missing from documentation: ' + slug)
                       if slug == 'separatsiya-01' and ('data-base-engineering-center' not in placement or 'кВт' in placement or 'placement.webp' in placement):
-                          raise RuntimeError('The clean A4 projections are missing')
+                          raise RuntimeError('The BASE projections are missing')
                       card = re.search(fr'<a class="line-card[^>]*data-line-id="{slug}"[^>]*>.*?</a>', lines_catalogue, re.S).group(0)
                       hero = re.search(r'<figure[^>]*data-line-catalog-cover[^>]*>.*?</figure>', line_page, re.S).group(0)
                       if not re.search(r'<img src="([^"]+)"', hero).group(1).endswith('/assets/lines/' + line_hero_covers[slug]):
@@ -326,10 +347,10 @@ jobs:
                               raise RuntimeError('Published catalogue cover bytes differ from the checked build: ' + image_path)
                   print('::notice title=Line covers verified::Eight approved WebP files and four unchanged hero covers verified on GitHub Pages.')
                   drawing = by_id['separatsiya-02-dimensions-a0']
-                  if drawing['objectSlug'] != 'separatsiya-02' or drawing['category'] != 'drawings' or drawing.get('format') != 'A0' or drawing['pages'] != 1 or drawing['sha256'] != '8557bce36e8963146ec9fd33d11295c4483e2e4d4106f19ae41e7c50c39f98d0':
+                  if drawing['objectSlug'] != 'separatsiya-02' or drawing['category'] != 'drawings' or drawing.get('format') != 'A0' or drawing['pages'] != 1 or drawing['sha256'] != approved_documents[drawing['id']]['sha256']:
                       raise RuntimeError('Original A0 record is incorrect')
                   _, drawing_category = fetch('documents/drawings/')
-                  if 'data-library-document="separatsiya-02-dimensions-a0"' not in drawing_category or 'PDF · A0 · 1 лист · 2,2 МБ' not in drawing_category:
+                  if 'data-library-document="separatsiya-02-dimensions-a0"' not in drawing_category or 'PDF · A0 · 1 лист · 1,8 МБ' not in drawing_category:
                       raise RuntimeError('The A0 drawing is not published in its category')
                   for view in ('top', 'side-1', 'side-2', 'sheet'):
                       if 'data-dimension-tab="' + view + '"' not in full_line:
@@ -338,16 +359,18 @@ jobs:
                       if content_type != 'image/webp' or preview[:4] != b'RIFF' or preview[8:12] != b'WEBP':
                           raise RuntimeError('A0 projection image is missing: ' + view)
                   for document in documents:
-                      content_type, cover = fetch('assets/' + document['cover'], binary=True)
-                      if content_type != 'image/webp' or cover[:4] != b'RIFF' or cover[8:12] != b'WEBP':
-                          raise RuntimeError('PDF cover is missing: ' + document['id'])
-                  for document_id in checked_pdfs:
-                      document = by_id[document_id]
-                      content_type, pdf = fetch('documents/' + document['file'], binary=True)
+                      document_id = document['id']
+                      expected_cover = approved_documents[document_id]['cover']
+                      if document['cover'] != 'document-covers/' + document_id + '.webp':
+                          raise RuntimeError('PDF cover path is incorrect: ' + document_id)
+                      content_type, cover = fetch('assets/' + document['cover'], binary=True, limit=expected_cover['bytes'] + 1)
+                      if content_type != 'image/webp' or cover[:4] != b'RIFF' or cover[8:12] != b'WEBP' or len(cover) != expected_cover['bytes'] or hashlib.sha256(cover).hexdigest() != expected_cover['sha256']:
+                          raise RuntimeError('PDF cover HTTP/SHA verification failed: ' + document_id)
+                      content_type, pdf = fetch('documents/' + document['file'], binary=True, limit=document['bytes'] + 1)
                       if content_type != 'application/pdf' or not pdf.startswith(b'%PDF-') or len(pdf) != document['bytes'] or hashlib.sha256(pdf).hexdigest() != document['sha256']:
                           raise RuntimeError('Original PDF HTTP/SHA verification failed: ' + document_id)
-                  print(f'::notice title=Engineering library verified::{len(documents)} original PDFs indexed, five category routes, all first-page covers and {len(checked_pdfs)} PDF downloads verified over HTTP.')
-                  print('::notice title=Separation 02 A0 verified::Updated line, drawings category, engineering library and original A0 return HTTP 200. A0 Content-Type, PDF header, 2239107 bytes and SHA-256 8557bce36e8963146ec9fd33d11295c4483e2e4d4106f19ae41e7c50c39f98d0 verified. Four projection images are published.')
+                  print(f'::notice title=Engineering library verified::{len(documents)} original PDFs and covers verified by size and SHA-256 over HTTP. Five categories and four A0 drawings are published.')
+                  print('::notice title=Separation 02 A0 verified::Updated line, drawings category, original PDF and four projection images return HTTP 200.')
                   assets = ('gallery-showroom.js', 'gallery-viewer.js', 'gallery-model.js', 'gallery-showroom.css', 'quick-contact.js', 'quick-contact.css', 'about-us.css', 'contact-premium.css', 'assets/brands/telegram.svg', 'assets/brands/max.svg', 'assets/brands/whatsapp.svg', 'video-channels.css', 'navigation.css', 'navigation.js', 'footer.css', 'document-library.js', 'document-library-model.js', 'document-library.css', 'pdf-viewer.js', 'pdf-viewer.css', 'vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs', 'vendor/fflate.js', 'context-navigation.css', 'context-navigation.js', 'context-history.js', 'interactions.js', 'line-monitor.js', 'line-documents.js', 'line-monitor.css', 'diagram.js')
                   for file in assets:
                       content_type, source = fetch(asset_paths.get(file, file))
@@ -427,7 +450,7 @@ jobs:
           ERA_SITE_URL: ${{ steps.deployment.outputs.page_url }}
           ERA_BUILD_COMMIT: ${{ github.sha }}
           ERA_PREMIUM_ENGINEERING_SCREENSHOTS: tmp/premium-engineering
-        run: node test/browser/premium-engineering-center-public.mjs
+        run: node test/browser/run-published-check.mjs test/browser/premium-engineering-center-public.mjs
       - name: Upload PREMIUM engineering center screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -440,7 +463,7 @@ jobs:
           ERA_SITE_URL: ${{ steps.deployment.outputs.page_url }}
           ERA_BUILD_COMMIT: ${{ github.sha }}
           ERA_HOT_WASH_ENGINEERING_SCREENSHOTS: tmp/hot-wash-engineering
-        run: node test/browser/hot-wash-engineering-center-public.mjs
+        run: node test/browser/run-published-check.mjs test/browser/hot-wash-engineering-center-public.mjs
       - name: Upload hot-wash engineering center screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -510,4 +533,4 @@ jobs:
         env:
           ERA_SITE_URL: ${{ steps.deployment.outputs.page_url }}
           ERA_VERIFY_FACTORY_TOUR: '1'
-        run: node test/browser/about-us-public.mjs
+        run: node test/browser/run-published-check.mjs test/browser/about-us-public.mjs

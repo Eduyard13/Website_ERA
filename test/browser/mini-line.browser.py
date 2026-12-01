@@ -121,7 +121,7 @@ with sync_playwright() as p:
   pdf=page.locator('#pdf-viewer');pdf.locator('[data-pdf-next]').click();page.wait_for_function('document.querySelector("[data-pdf-status]").textContent==="Страница 2 из 14"')
   if width in [390,1440]:
    with page.expect_download() as info:pdf.locator('[data-pdf-download]').click()
-   saved=out/'mini-original.pdf';info.value.save_as(saved);assert sha256(saved.read_bytes()).hexdigest()=='07e383f99d3abd1049d4b1ff4472749a510005311558993e46ea87e0409a3a3d';saved.unlink()
+   saved=out/'mini-original.pdf';info.value.save_as(saved);assert sha256(saved.read_bytes()).hexdigest()=='3a4f91b88193b64059759ab7cdc5b45caa133ef305bfc69c066dc88518ddf35c';saved.unlink()
   page.keyboard.press('Escape');assert not pdf.is_visible() and opener.evaluate('(e)=>document.activeElement===e')
   assert page.locator('#documents [download]').count()==3
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

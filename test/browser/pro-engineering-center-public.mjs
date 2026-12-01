@@ -26,8 +26,8 @@ const files=[
  ...projections.views.map(view=>({...view,file:'assets/'+view.file}))
 ];
 const A0=JSON.parse(html.match(/<script type="application\/json" id="line-document-data">(.*?)<\/script>/s)[1]).find(doc=>doc.id==='separatsiya-02-dimensions-a0');
-assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,2239107);
-assert.equal(A0.sha256,'8557bce36e8963146ec9fd33d11295c4483e2e4d4106f19ae41e7c50c39f98d0');
+assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,1816291);
+assert.equal(A0.sha256,'ec2ca0d42890dd163bc562893bb5b6950b0d359155d5197bd23ee8569a1bb700');
 async function verifyFile({file,bytes,sha256},mime){
  const response=await fetch(base+'/'+file,{cache:'no-store',signal:AbortSignal.timeout(25000)});
  assert.equal(response.status,200,file);

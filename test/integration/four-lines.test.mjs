@@ -12,7 +12,7 @@ import {lineCoverFiles} from '../../scripts/render/lines/line-page-media.mjs';
 import catalogueCovers from '../../content/equipment/line-catalogue-covers.json' with {type:'json'};
 
 const expected={
- 'separatsiya-01':{power:[225,157.5],belts:6,tabs:2,dimensions:['17,75','11,75','208,56'],format:'A4'},
+ 'separatsiya-01':{power:[225,157.5],belts:6,tabs:2,dimensions:['17,75','11,75','208,56'],format:'A0'},
  'separatsiya-02':{power:[405.2,283.64],belts:13,tabs:4,dimensions:['45','18','810'],format:'A0'},
  'separatsiya-03':{power:[642.4,449.68],belts:28,tabs:3,dimensions:['56,2','43,4','2 439,08'],format:'A0'},
  'moyka-plenki':{power:[1271.7,890.19],belts:15,tabs:4,dimensions:['68','33','2 244'],format:'A0'},
@@ -64,7 +64,7 @@ test('Электрические ведомости совпадают с сум
 });
 
 test('У каждой линии три документа и полные проекции из своего чертежа',async()=>{
- assert.equal(publicLibraryDocuments.length,36);
+ assert.equal(publicLibraryDocuments.length,37);
  const catalogue=render('/catalog/lines');
  for(const [slug,{tabs,dimensions,format}] of Object.entries(expected)){
   const html=render('/catalog/lines/'+slug);
@@ -94,7 +94,7 @@ test('У каждой линии три документа и полные пр�
    assert.ok(placement.includes(`data-engineering-src="${basePath}/assets/${view.file}"`),view.file);
   }
   if(slug==='separatsiya-01'){
-   assert.equal(drawing.kind,'raster-extract');
+   assert.equal(drawing.kind,'branded-raster-a0');
    assert.match(placement,/data-base-engineering-center/);
    assert.doesNotMatch(placement,/кВт|500–700|placement\.webp|dimensions-a0\.pdf/);
   }

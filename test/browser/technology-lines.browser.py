@@ -54,7 +54,7 @@ with sync_playwright() as p:
  with page.expect_download() as download:
   page.locator('.tech-line-resources a[download]').click()
  file=out/'downloaded-overview.pdf';download.value.save_as(str(file))
- assert hashlib.sha256(file.read_bytes()).hexdigest()=='80876c22af16480aafa298b7a0630b26c2a88a9341d577867300a49e7b58a068'
+ assert hashlib.sha256(file.read_bytes()).hexdigest()=='1f9ee772ba537dcda75907639927db44f4dae75831fe2220f5b261141fef37a5'
  # Native links and disclosures keep working without JavaScript.
  context=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':1000})
  fallback=context.new_page();fallback.goto(base+'/technology/')
@@ -62,5 +62,5 @@ with sync_playwright() as p:
  fallback.locator('[data-technology-line]').click();fallback.wait_for_url(base+'/catalog/lines/separatsiya-02')
  context.close()
  assert not errors,errors;assert not failures,failures
- (out/'browser-results.json').write_text(json.dumps({'layouts':results,'errors':errors,'failedLocalResponses':failures,'sourceDownloadSha256':'80876c22af16480aafa298b7a0630b26c2a88a9341d577867300a49e7b58a068'},ensure_ascii=False,indent=2)+'\n')
+ (out/'browser-results.json').write_text(json.dumps({'layouts':results,'errors':errors,'failedLocalResponses':failures,'sourceDownloadSha256':'1f9ee772ba537dcda75907639927db44f4dae75831fe2220f5b261141fef37a5'},ensure_ascii=False,indent=2)+'\n')
  browser.close()

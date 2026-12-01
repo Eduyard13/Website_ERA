@@ -1101,10 +1101,12 @@ test('Сухая стадия использует один рендер, три
  const target=lines.find(line=>line.path===overview.linePath);
  assert.equal(target.slug,'separatsiya-02');assert.ok(target.enabled);assert.equal(overview.document.pages,3);
  const pdf=await readFile('dist/documents/'+overview.document.file);
- assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert.equal(pdf.length,4022808);
- assert.equal(createHash('sha256').update(pdf).digest('hex'),'80876c22af16480aafa298b7a0630b26c2a88a9341d577867300a49e7b58a068');
+ assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert.equal(pdf.length,4004841);
+ assert.equal(createHash('sha256').update(pdf).digest('hex'),'1f9ee772ba537dcda75907639927db44f4dae75831fe2220f5b261141fef37a5');
  const manifest=JSON.parse(await readFile('docs/audits/technology-line-card-assets.json','utf8'));
- assert.equal(manifest.sourceSha256,overview.document.sha256);assert.equal(manifest.linePath,overview.linePath);
+ // The technology illustrations retain the source of the original extraction.
+ assert.equal(manifest.sourceSha256,'80876c22af16480aafa298b7a0630b26c2a88a9341d577867300a49e7b58a068');assert.equal(manifest.linePath,overview.linePath);
+ assert.equal(overview.document.sha256,createHash('sha256').update(pdf).digest('hex'));
  for(const item of manifest.images){const bytes=await readFile('dist/assets/'+item.file);assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,item.file);}
  const html=await readFile('dist/technology/index.html','utf8');
  for(const slug of ['separatsiya-01','separatsiya-02','separatsiya-03','moyka-plenki']){

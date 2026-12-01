@@ -11,18 +11,25 @@ export const additionalDocuments=[{
  title:'Габаритный чертёж линии PRO',
  description:'Габариты, три проекции и размеры показанной компоновки линии. Привязка к площадке уточняется при проектировании.',
  file:'drawings/era-separatsiya-02-dimensions-a0.pdf',downloadName:'ЭРА — Сепарация 02 — Чертёж и габариты A0.pdf',
- format:'A0',pages:1,bytes:2239107,sha256:'8557bce36e8963146ec9fd33d11295c4483e2e4d4106f19ae41e7c50c39f98d0',
+ format:'A0',pages:1,bytes:1816291,sha256:'ec2ca0d42890dd163bc562893bb5b6950b0d359155d5197bd23ee8569a1bb700',
  access:'public',status:'published',revision:null,publishedAt:null,
+},{
+ id:"era-technology-presentation",objectType:'project',objectSlug:null,category:'investments',type:"Инвестиционная презентация",
+ title:"Презентация технологии ЭРА",
+ description:"Презентация технологии переработки плёнок, технологических решений и инвестиционного потенциала проекта ЭРА.",
+ file:"investments/era-technology-presentation.pdf",downloadName:"ЭРА — Презентация технологии ЭРА.pdf",
+ pages:16,bytes:39957294,sha256:"c3e13383a6436b93021b70272b9f9a679fa31454a2a450aabd685da72c9abff9",
+ access:'public',status:'published',
 }, ...newLineDocuments.map(document=>({
  ...document,
  objectType:'line',
- type:document.category==='brochures'?'Брошюра линии':document.kind==='raster-extract'?'Габаритная схема (A4, растровая)':'Габаритный чертёж (A0)',
+ type:document.category==='brochures'?'Брошюра линии':'Габаритный чертёж (A0)',
  description:document.category==='brochures'
   ?'Краткое описание комплектации, основные показатели и схема линии.'
-  :document.kind==='raster-extract'
-   ?'Вид сверху и сбоку из растрового чертежа механической части. Технические характеристики приведены в техническом описании линии.'
+  :document.kind==='branded-raster-a0'
+   ?'Габаритный лист A0 с растровыми проекциями сверху и сбоку. Технические характеристики приведены в техническом описании линии.'
    :'Габаритные размеры и проекции оборудования. Монтажная привязка уточняется под площадку.',
- downloadName:`ЭРА — ${document.title}.pdf`,
+ downloadName:document.downloadName||`ЭРА — ${document.title}.pdf`,
  access:'public',status:'published',
 }))];
 export const libraryObjects=[

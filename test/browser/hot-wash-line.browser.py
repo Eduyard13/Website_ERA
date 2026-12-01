@@ -84,7 +84,7 @@ with sync_playwright() as p:
  page.wait_for_function('document.querySelector("[data-pdf-status]").textContent==="Страница 22 из 22"')
  with page.expect_download() as download:
   dialog.locator('[data-pdf-download]').click()
- pdf=Path(download.value.path()).read_bytes();assert len(pdf)==4430978 and hashlib.sha256(pdf).hexdigest()=='5648714c2f667ddb9d2168803aac50faf927fedbecb5147deebb57b0186a704a'
+ pdf=Path(download.value.path()).read_bytes();assert len(pdf)==5175887 and hashlib.sha256(pdf).hexdigest()=='a2097df78eebe947f3a2b4b9d1e34fb3003ef97db4170cc168596636ae30c10b'
  page.keyboard.press('Escape');expect(opener).to_be_focused()
  for selector,part in [('.line-hero .media-open','catalog-cover-detailed'),('#photos .dry-album-card:first-child .media-open','plenochnyy-flotator/05.webp')]:
   page.locator(selector).click();expect(page.locator('#media-viewer')).to_be_visible()

@@ -6,8 +6,8 @@
     "title": "Брошюра — Линия сухой сепарации плёнок — базовая комплектация",
     "file": "brochures/era-separatsiya-01-brochure.pdf",
     "pages": 3,
-    "bytes": 1592432,
-    "sha256": "b865e3daa0dfb2ae0d878d5ae838b509fab73063fb1cacfd4f4f3aa7b4072725"
+    "bytes": 1574779,
+    "sha256": "8a5a2d892b6f14a9f68d6f702a026062257b89edf6a45e92cb52f4b856889fda"
   },
   {
     "id": "separatsiya-03-brochure",
@@ -16,8 +16,8 @@
     "title": "Брошюра — Линия сухой сепарации и сушки плёнок с сортировкой по видам",
     "file": "brochures/era-separatsiya-03-brochure.pdf",
     "pages": 3,
-    "bytes": 4117790,
-    "sha256": "14c26d583eeae83ff98c114911b700e24ed8be85e3c21e560337a7635e501479"
+    "bytes": 4882687,
+    "sha256": "ef1a5a460b1ef1b85165f74016be279b3bf71b8ec1f02d98e24374ddbab64167"
   },
   {
     "id": "moyka-plenki-brochure",
@@ -26,20 +26,21 @@
     "title": "Брошюра — Линия горячей мойки плёнок и пакетов",
     "file": "brochures/era-moyka-plenki-brochure.pdf",
     "pages": 3,
-    "bytes": 4798310,
-    "sha256": "92d74c2fd50dcb997a16e328539ce15d88b0af237a948e7c6d910ae88bd02594"
+    "bytes": 4781177,
+    "sha256": "565d6d8fb677f246d13b7a5e4ed8dd0cbf199967dc180ef4339fa24f9c2a0e50"
   },
   {
     "id": "separatsiya-01-dimensions",
     "objectSlug": "separatsiya-01",
     "category": "drawings",
-    "title": "Габаритная схема механической части — BASE",
+    "title": "Габаритный чертёж (A0) — BASE",
     "file": "drawings/era-separatsiya-01-dimensions.pdf",
     "pages": 1,
-    "bytes": 172617,
-    "sha256": "db8a8883361184e9c6ac84cc1dc85e5d50128a233c232c15cda7b903de461211",
-    "format": "A4",
-    "kind": "raster-extract"
+    "bytes": 1481809,
+    "sha256": "fac6013328bdd8600e35f2d6cbd5d969e60a99d50849930384714ce7200fe85c",
+    "format": "A0",
+    "kind": "branded-raster-a0",
+    "downloadName": "ЭРА — Габаритная схема механической части — BASE.pdf"
   },
   {
     "id": "separatsiya-03-dimensions",
@@ -48,8 +49,8 @@
     "title": "Габаритный чертёж — PREMIUM",
     "file": "drawings/era-separatsiya-03-dimensions-a0.pdf",
     "pages": 1,
-    "bytes": 4016723,
-    "sha256": "d19c0e028f486765df3ab18b2a1070fc5fe01e3d208f2caabfc1e3b2138a59f6",
+    "bytes": 3069313,
+    "sha256": "7882b9960d72fbf60c4bbcb4aaea743240ee270f77729cc9b8cbdc28d5a9619d",
     "format": "A0",
     "kind": "original"
   },
@@ -60,8 +61,8 @@
     "title": "Габаритный чертёж — Линия горячей мойки",
     "file": "drawings/era-moyka-plenki-dimensions-a0.pdf",
     "pages": 1,
-    "bytes": 7428220,
-    "sha256": "b83934c4ec61b92192056a2f16ef48eae353d1506820f7e8516abf98f38dc2c7",
+    "bytes": 2643819,
+    "sha256": "633eec1af69f171b0ccb80a5ea8aca26f1ed413099a3d566ecd29799b4ccb8de",
     "format": "A0",
     "kind": "original"
   }

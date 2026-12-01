@@ -76,7 +76,7 @@ test('Инженерный центр содержит только просмо
  for(const markup of [documents,library]){
   assert.match(markup,/data-pdf-open="separatsiya-02-dimensions-a0"/);
   assert.match(markup,/era-separatsiya-02-dimensions-a0\.pdf" download=/);
-  assert.match(markup,/PDF · A0 · 1 лист · 2,2 МБ/);
+  assert.match(markup,/PDF · A0 · 1 лист · 1,8 МБ/);
  }
 });
 

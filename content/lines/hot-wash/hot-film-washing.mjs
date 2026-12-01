@@ -8,8 +8,8 @@ export const hotWashDocument={
  title:'Техническое описание — Линия горячей мойки плёнок и пакетов',type:'Техническое описание линии',
  description:'37 проектных позиций, технологические потоки, водооборот, мощности, качество, размещение и управление горячей мойкой.',
  file:'technical/era-moyka-plenki-technical-description.pdf',downloadName:'ЭРА — Линия горячей мойки плёнок и пакетов.pdf',
- sourceName:'ТО Линия Горячей Мойки Пленок.pdf',pages:22,bytes:4430978,
- sha256:'5648714c2f667ddb9d2168803aac50faf927fedbecb5147deebb57b0186a704a',revision:'18.11.2026',
+ sourceName:"ТО Линия Горячей Мойки Пленок — ЭРА.pdf",pages:22,bytes:5175887,
+ sha256:'a2097df78eebe947f3a2b4b9d1e34fb3003ef97db4170cc168596636ae30c10b',revision:'18.11.2026',
 };
 export const hotFilmWashing={
  status:'source-checked',
