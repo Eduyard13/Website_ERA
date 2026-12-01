@@ -66,10 +66,10 @@ test('О нас разделяет опыт команды, производст
  }
  for(const brand of ['telegram','max','whatsapp'])await stat('public/assets/brands/'+brand+'.svg');
  assert.equal(contactChannels.youtube,'https://www.youtube.com/channel/UCIPobqUb8oTZkSb1Y9ubtww');
- assert.equal(contactChannels.telegram,'https://t.me/Eduyard13');
- assert.equal(contactChannels.max,'https://max.ru/u/f9LHodD0cOLJG4FZs3gHL3lpPmwQ0qEBZoRlKgEs72lHGd9FC0S8W-9NfpA');
+ assert.equal(contactChannels.telegram,'https://t.me/era_cycle');
+ assert.equal(contactChannels.max,'https://max.ru/u/f9LHodD0cOLP2iJ7ztNmpEOXJbZ7JOx7kiRXT42MaJ8gcHps0nhd-RD6OTE');
  assert.equal(siteContacts.phone,'+7 977 997 72 23');assert.equal(siteContacts.phoneHref,'tel:+79779977223');
- assert.equal(contactChannels.whatsapp,'https://wa.me/79032813535');assert.equal(contactChannels.vkVideo,'https://vkvideo.ru/@club243794064');
+ assert.equal(contactChannels.whatsapp,'https://wa.me/79779977223');assert.equal(contactChannels.vkVideo,'https://vkvideo.ru/@club243794064');
  assert.equal(productionSite.country,'Китай');
  assert.equal(productionSite.city,'Чжанцзяган');
  assert.equal(productionSite.address,aboutUsContent.productionBase.address);
@@ -190,7 +190,7 @@ test('Быстрая связь одна на страницу, изолиров
   assert.ok(html.includes('aria-controls="quick-contact-panel"'));assert.ok(html.includes(`href="${basePath}/contacts#project-form" data-project-request`));
   const panel=html.match(/<aside class="quick-contact"[\s\S]*?<\/aside>/)[0];assert.ok(!panel.includes('YouTube')&&!panel.includes('VK Видео'));
   for(const key of ['telegram','max','whatsapp'])assert.ok(panel.includes(`data-channel="${key}"`));
-  assert.ok(panel.includes('href="https://t.me/Eduyard13"'));
+  assert.ok(panel.includes('href="https://t.me/era_cycle"'));
   assert.equal((panel.match(/class="contact-messenger is-pending"/g)||[]).length,0);
   assert.equal((panel.match(/class="contact-messenger is-available"/g)||[]).length,3);
   assert.ok(!panel.includes('href="#"'));assert.equal(html.includes('data-request-preview'),previewMode);

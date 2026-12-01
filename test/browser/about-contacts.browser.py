@@ -103,7 +103,7 @@ with sync_playwright() as p:
  print('Company galleries, project isolation, single-photo controls, focus return and CTA: OK',flush=True)
 
  # External navigation is intercepted; no messages or requests to the accounts.
- messenger_urls=[('telegram','https://t.me/Eduyard13'),('max','https://max.ru/u/f9LHodD0cOLJG4FZs3gHL3lpPmwQ0qEBZoRlKgEs72lHGd9FC0S8W-9NfpA'),('whatsapp','https://wa.me/79032813535')]
+ messenger_urls=[('telegram','https://t.me/era_cycle'),('max','https://max.ru/u/f9LHodD0cOLP2iJ7ztNmpEOXJbZ7JOx7kiRXT42MaJ8gcHps0nhd-RD6OTE'),('whatsapp','https://wa.me/79779977223')]
  for _,url in video_urls+messenger_urls:
   page.context.route(url,lambda route:route.fulfill(status=200,content_type='text/html',body='<title>Navigation target verified</title>'))
  for width in [390,1440]:
