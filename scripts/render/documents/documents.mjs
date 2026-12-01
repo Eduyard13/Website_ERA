@@ -8,7 +8,7 @@ export function documentCard(n,d,{inline=false}={}){
  const href='/documents/'+d.file;
  return `<article class="document-card" data-document data-title="${escape((n.title+' '+d.title).toLowerCase())}" data-product="${n.slug}" data-kind="${escape(d.type)}" data-category="${d.category}"><div class="document-symbol" aria-hidden="true">PDF</div><div class="document-copy"><p class="eyebrow">${escape(d.type)}</p><h3>${inline?escape(d.type):escape(n.title)}</h3><p>${d.pages} стр. · PDF · ${fileSize(d.bytes)}</p><div class="document-links"><a href="${href}" target="_blank" rel="noopener" aria-label="Открыть: ${escape(d.title)}">Открыть PDF ↗</a>${inline?'':`<a class="document-product" href="${n.path}">К оборудованию ↗</a>`}</div></div><a class="button secondary document-download" href="${href}" download="${escape(d.downloadName)}" aria-label="Скачать: ${escape(d.title)}">Скачать PDF <span aria-hidden="true">↓</span></a></article>`;
 }
-export function equipmentDocuments(n){return `<div class="equipment-document-grid">${n.documents.map(d=>documentCard(n,d,{inline:true})).join('')}</div><a class="text-link" href="/documents?product=${n.slug}">Все документы этого узла ↗</a>`;}
+export function equipmentDocuments(n){return `<div class="equipment-document-grid">${n.documents.map(d=>documentCard(n,d.category==='brochures'?{...d,type:'Визитка',title:d.title.replace(/^Брошюра/,'Визитка')} :d,{inline:true})).join('')}</div><a class="text-link" href="/documents?product=${n.slug}">Все документы этого узла ↗</a>`;}
 const categoryIcons=[
  '<path d="M4 6h8l4 3 4-3h8v21h-8l-4 3-4-3H4V6Zm12 3v21M8 12h4m-4 5h4m8-5h4m-4 5h4"/>',
  '<path d="M7 3h12l7 7v19H7V3Zm12 0v8h7M11 16h11m-11 5h11m-11 5h7"/>',

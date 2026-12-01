@@ -411,6 +411,11 @@ test('Все 12 страниц узлов соблюдают утверждён�
   assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])),n.slug+' '+positions.join(','));
   for(const [id,present] of [['video',hasVideo],['photos',hasPhotos],['illustrations',false]])assert.equal(main.includes('id="'+id+'"'),present,n.slug+' '+id);
   assert.doesNotMatch(main,/equipment-other-media|href="#illustrations"/,n.slug);
+  assert.ok(main.includes('Визитка и описание'),n.slug);
+  const documents=main.slice(positions[positions.length-3],positions[positions.length-2]);
+  assert.match(documents,/<p class="eyebrow">Визитка<\/p><h3>Визитка<\/h3>/,n.slug);
+  assert.doesNotMatch(documents,/<(?:p class="eyebrow"|h3)>Брошюра<\//,n.slug);
+  assert.ok(documents.includes('data-category="brochures"'),n.slug);
   const request=main.slice(positions.at(-1));
   assert.ok(request.includes('href="'+siteContacts.phoneHref+'"')&&request.includes(siteContacts.phone),n.slug);
   assert.doesNotMatch(request,/79032813535|903 281-35-35/,n.slug);

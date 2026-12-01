@@ -14,7 +14,7 @@ import {imageSize} from '../../scripts/media/image-size.mjs';
 
 const digest=value=>createHash('sha256').update(value).digest('hex');
 
-// The approved 1.0.1 layout moves sections, removes the redundant illustrations block and updates the contact number.
+// The approved 1.0.1 layout moves sections, removes redundant illustrations, updates the telephone and renames the brochure label.
 // Reverse only those approved changes for the historical content-preservation digest.
 // Actual new ordering, navigation and telephone are independently checked in site.test.mjs.
 function legacyEquipmentContent(html,node){
@@ -43,7 +43,7 @@ function legacyEquipmentContent(html,node){
  const restored=rows.join('\n');
  const current='<a class="phone" href="tel:+79779977223">+7 977 997 72 23</a>';
  assert.equal(restored.split(current).length,2);
- return restored.replace(current,'<a class="phone" href="tel:+79032813535">+7 903 281-35-35</a>');
+ return restored.replace(current,'<a class="phone" href="tel:+79032813535">+7 903 281-35-35</a>').replaceAll('Визитка','Брошюра').replaceAll('визитка','брошюра');
 }
 
 test('Каталог сохраняет реестр, все 12 полных карточек, готовые карточки и страницы всех узлов',async()=>{
