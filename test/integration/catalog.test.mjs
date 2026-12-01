@@ -12,6 +12,34 @@ import covers from '../../content/equipment/line-catalogue-covers.json' with {ty
 import {imageSize} from '../../scripts/media/image-size.mjs';
 
 const digest=value=>createHash('sha256').update(value).digest('hex');
+
+// The approved 1.0.1 layout moves entire sections and updates the contact number.
+// Reverse only those approved changes for the historical content-preservation digest.
+// Actual new ordering, navigation and telephone are independently checked in site.test.mjs.
+function legacyEquipmentContent(html){
+ const rows=html.split('\n');
+ const start=rows.findIndex(row=>row.startsWith(' <nav class="anchor-nav equipment-anchor-nav"'));
+ assert.ok(start>=0);
+ const [nav,purpose,video,operation,photos,illustrations,specs,supply]=rows.slice(start,start+8);
+ assert.ok(purpose.startsWith(' <section class="section equipment-purpose"'));
+ assert.ok(video===' '||video.startsWith(' <section class="section equipment-cinema'));
+ assert.ok(operation.startsWith(' <section class="section technology" id="operation"'));
+ assert.ok(photos===' '||photos.startsWith(' <section class="section equipment-live-photos"'));
+ assert.ok(illustrations===' '||illustrations.startsWith(' <section class="section equipment-other-media"'));
+ assert.ok(specs.startsWith(' <section class="section" id="specs"'));
+ assert.ok(supply.startsWith(' <section class="section technology" id="supply"'));
+ const oldNav=' <nav class="anchor-nav equipment-anchor-nav" aria-label="Разделы карточки">'+
+  (video===' '?'':'<a href="#video">Видео</a>')+'<a href="#purpose">Назначение</a>'+
+  (photos===' '?'':'<a href="#photos">Фото</a>')+'<a href="#operation">Принцип работы</a>'+
+  (nav.includes('href="#construction"')?'<a href="#construction">Схема узла</a>':'')+
+  '<a href="#specs">Характеристики</a><a href="#supply">Комплектация</a><a href="#documents">Документы</a></nav>';
+ rows.splice(start,8,oldNav,video,purpose,photos,operation,specs,supply,illustrations);
+ const restored=rows.join('\n');
+ const current='<a class="phone" href="tel:+79779977223">+7 977 997 72 23</a>';
+ assert.equal(restored.split(current).length,2);
+ return restored.replace(current,'<a class="phone" href="tel:+79032813535">+7 903 281-35-35</a>');
+}
+
 test('Каталог сохраняет реестр, все 12 полных карточек, готовые карточки и страницы всех узлов',async()=>{
  const original=JSON.parse(await readFile(new URL('../fixtures/catalog-preserved.json',import.meta.url)));
  const {originalDraft}=JSON.parse(await readFile(new URL('../fixtures/hot-wash-preserved.json',import.meta.url)));
@@ -38,7 +66,7 @@ test('Каталог сохраняет реестр, все 12 полных к�
    assert.deepEqual(imageSize(path),{width,height},file);
   }
  }
- for(const [path,sha] of Object.entries(original.details).filter(([path])=>path.startsWith('/catalog/equipment/')))assert.equal(digest(revisedPage(path)),sha,path);
+ for(const [path,sha] of Object.entries(original.details).filter(([path])=>path.startsWith('/catalog/equipment/')))assert.equal(digest(legacyEquipmentContent(revisedPage(path))),sha,path);
  for(const [path,sha] of Object.entries(original.assets))assert.equal(digest(await readFile('public/'+path)),sha,path);
  const interactions=await readFile('public/assets/js/core/interactions.js','utf8');
  assert.ok(!interactions.includes('#catalog-filters')&&!interactions.includes('#line-filters'));
