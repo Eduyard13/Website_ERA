@@ -6,12 +6,13 @@ import {mkdtemp,readFile,rm,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
+import {fetchPublished,assertPublishedResponses} from './public-http.mjs';
 
 const base=(process.env.ERA_PREVIEW_URL||process.env.ERA_SITE_URL||'http://127.0.0.1:3269/Website_ERA').replace(/\/$/,'');
 const url=base+'/catalog/lines/separatsiya-01/?v='+(process.env.ERA_BUILD_COMMIT||'preview')+'#placement';
 const assembly=JSON.parse(await readFile(new URL('../../content/lines/base/base-engineering-views.json',import.meta.url),'utf8'));
 const projections=JSON.parse(await readFile(new URL('../../content/lines/shared/line-dimensions-assets.json',import.meta.url),'utf8'))['separatsiya-01'];
-const page=await fetch(url,{cache:'no-store'});
+const page=await fetchPublished(url,{cache:'no-store'});
 assert.equal(page.status,200,url);
 const html=await page.text();
 assert.match(html,/data-base-engineering-center data-engineering-group="overview" data-engineering-view="overall"/);
@@ -33,7 +34,7 @@ const A0=JSON.parse(html.match(/<script type="application\/json" id="line-docume
 assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,1481809);
 assert.equal(A0.sha256,'fac6013328bdd8600e35f2d6cbd5d969e60a99d50849930384714ce7200fe85c');
 async function verifyFile({file,bytes,sha256},mime){
- const response=await fetch(base+'/'+file,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+ const response=await fetchPublished(base+'/'+file,{cache:'no-store'});
  assert.equal(response.status,200,file);
  assert.equal(response.headers.get('content-type')?.split(';')[0],mime,file);
  const buffer=Buffer.from(await response.arrayBuffer());
@@ -44,7 +45,7 @@ for(let start=0;start<files.length;start+=6)await Promise.all(files.slice(start,
 await verifyFile({...A0,file:'documents/'+A0.file},'application/pdf');
 await verifyFile({file:'documents/technical/era-separatsiya-01-mini-technical-description.pdf',bytes:4015451,sha256:'3a4f91b88193b64059759ab7cdc5b45caa133ef305bfc69c066dc88518ddf35c'},'application/pdf');
 const documentation=html.match(/<section[^>]* id="documents">([\s\S]*?)<\/section>/)[1];
-const library=await fetch(base+'/documents/drawings/?objectType=line&product=separatsiya-01',{cache:'no-store'});
+const library=await fetchPublished(base+'/documents/drawings/?objectType=line&product=separatsiya-01',{cache:'no-store'});
 assert.equal(library.status,200);
 for(const markup of [documentation,await library.text()]){
  assert.ok(markup.includes('data-pdf-open="'+A0.id+'"'));
@@ -103,6 +104,7 @@ try{
  const click=selector=>evaluate(find(selector)+'.click()');
  const wait=async condition=>{
   for(let i=0;i<230;i++){if(await evaluate(condition))return;await delay(100);}
+  assertPublishedResponses(badResponses,errors,'HTTP errors while waiting for '+condition);
   throw new Error('Engineering center condition failed: '+condition);
  };
  const decoded=async id=>wait(`(()=>{const i=${find('[data-engineering-image]')};return i.dataset.engineeringLoadedView===${JSON.stringify(id)}&&i.complete&&i.naturalWidth>0&&${find('[data-engineering-viewport]')}.getAttribute('aria-busy')!=='true'})()`);
@@ -363,7 +365,7 @@ try{
  assert.equal(await evaluate(`!${find('[data-base-engineering-center]')}.hasAttribute('data-engineering-ready')&&[...${find('[data-base-engineering-center]')}.querySelectorAll('button')].every(button=>!button.getClientRects().length)`),true);
  assert.ok(await evaluate(`!!document.querySelector('#documents [data-library-document="${A0.id}"] [download]')`));
  assert.deepEqual(errors,[],'Public BASE engineering center runtime errors');
- assert.deepEqual(badResponses,[],'Published page HTTP errors');
+ assertPublishedResponses(badResponses,errors);
  console.log('::notice title=Published BASE engineering center and line navigation verified::11 views, 24 WebP SHA-256 checks, original A0, lazy loading, retry, swipe, pinch, fullscreen and zoom. All 12 sticky section links work on all four lines at 1440, 768, 390 and 320 px. '+url);
 }finally{
  socket?.close();chrome.kill('SIGTERM');await delay(250);await rm(profile,{recursive:true,force:true});

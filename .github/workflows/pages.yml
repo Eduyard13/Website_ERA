@@ -437,7 +437,7 @@ jobs:
           ERA_SITE_URL: ${{ steps.deployment.outputs.page_url }}
           ERA_BUILD_COMMIT: ${{ github.sha }}
           ERA_PRO_ENGINEERING_SCREENSHOTS: tmp/pro-engineering
-        run: node test/browser/pro-engineering-center-public.mjs
+        run: node test/browser/run-published-check.mjs test/browser/pro-engineering-center-public.mjs
       - name: Upload PRO engineering center screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -476,7 +476,7 @@ jobs:
           ERA_SITE_URL: ${{ steps.deployment.outputs.page_url }}
           ERA_BUILD_COMMIT: ${{ github.sha }}
           ERA_BASE_ENGINEERING_SCREENSHOTS: tmp/base-engineering
-        run: node test/browser/base-engineering-center-public.mjs
+        run: node test/browser/run-published-check.mjs test/browser/base-engineering-center-public.mjs
       - name: Upload BASE center and line navigation screenshots
         if: always()
         uses: actions/upload-artifact@v4

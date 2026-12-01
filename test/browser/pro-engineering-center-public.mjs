@@ -6,12 +6,13 @@ import {mkdtemp,readFile,rm,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
+import {fetchPublished,assertPublishedResponses} from './public-http.mjs';
 
 const base=(process.env.ERA_PREVIEW_URL||process.env.ERA_SITE_URL||'http://127.0.0.1:3259/Website_ERA').replace(/\/$/,'');
 const url=base+'/catalog/lines/separatsiya-02/?v='+(process.env.ERA_BUILD_COMMIT||'preview')+'#placement';
 const assembly=JSON.parse(await readFile(new URL('../../content/lines/pro/pro-engineering-views.json',import.meta.url),'utf8'));
 const projections=JSON.parse(await readFile(new URL('../../content/lines/pro/separatsiya-02-dimensions-assets.json',import.meta.url),'utf8'));
-const page=await fetch(url,{cache:'no-store'});
+const page=await fetchPublished(url,{cache:'no-store'});
 assert.equal(page.status,200,url);
 const html=await page.text();
 assert.match(html,/data-pro-engineering-center data-engineering-group="overview" data-engineering-view="v01"/);
@@ -29,7 +30,7 @@ const A0=JSON.parse(html.match(/<script type="application\/json" id="line-docume
 assert.equal(A0.format,'A0');assert.equal(A0.pages,1);assert.equal(A0.bytes,1816291);
 assert.equal(A0.sha256,'ec2ca0d42890dd163bc562893bb5b6950b0d359155d5197bd23ee8569a1bb700');
 async function verifyFile({file,bytes,sha256},mime){
- const response=await fetch(base+'/'+file,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+ const response=await fetchPublished(base+'/'+file,{cache:'no-store'});
  assert.equal(response.status,200,file);
  assert.equal(response.headers.get('content-type')?.split(';')[0],mime,file);
  const buffer=Buffer.from(await response.arrayBuffer());
@@ -40,7 +41,7 @@ for(let start=0;start<files.length;start+=6)await Promise.all(files.slice(start,
 await verifyFile(hall,'image/webp');
 await verifyFile({...A0,file:'documents/'+A0.file},'application/pdf');
 const documentation=html.match(/<section[^>]* id="documents">([\s\S]*?)<\/section>/)[1];
-const library=await fetch(base+'/documents/drawings/?objectType=line&product=separatsiya-02',{cache:'no-store'});
+const library=await fetchPublished(base+'/documents/drawings/?objectType=line&product=separatsiya-02',{cache:'no-store'});
 assert.equal(library.status,200);
 for(const markup of [documentation,await library.text()]){
  assert.ok(markup.includes('data-pdf-open="'+A0.id+'"'));
@@ -62,11 +63,15 @@ try{
  const tabs=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();
  socket=new WebSocket(tabs.find(tab=>tab.type==='page').webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
- const requests=new Map(),errors=[],imageRequests=new Map();
+ const requests=new Map(),errors=[],badResponses=[],imageRequests=new Map();
  let id=0;
  socket.addEventListener('message',event=>{
   const message=JSON.parse(event.data);
   if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.text);
+  if(message.method==='Network.responseReceived'){
+   const {status,url}=message.params.response;
+   if(status>=400&&url.startsWith(base+'/'))badResponses.push({status,url});
+  }
   if(message.method==='Network.requestWillBeSent'){
    const {request,loaderId}=message.params;
    if(request.url.includes('/engineering-center/views/')){
@@ -92,6 +97,7 @@ try{
  const click=selector=>evaluate(find(selector)+'.click()');
  const wait=async condition=>{
   for(let i=0;i<230;i++){if(await evaluate(condition))return;await delay(100);}
+  assertPublishedResponses(badResponses,errors,'HTTP errors while waiting for '+condition);
   throw new Error('Engineering center condition failed: '+condition);
  };
  const decoded=async id=>wait(`(()=>{const i=${find('[data-engineering-image]')};return i.dataset.engineeringLoadedView===${JSON.stringify(id)}&&i.complete&&i.naturalWidth>0&&${find('[data-engineering-viewport]')}.getAttribute('aria-busy')!=='true'})()`);
@@ -211,6 +217,7 @@ try{
   await screenshot(width,'overview');
  }
  assert.deepEqual(errors,[],'Public PRO engineering center runtime errors');
+ assertPublishedResponses(badResponses,errors);
  console.log('::notice title=Published PRO engineering center verified::20 views on desktop, tablet and mobile, 53 WebP SHA-256 checks, hall, glass and isolated engineering fields, no document controls in viewer, original A0 from documentation, navigation, fullscreen, zoom and Chrome console passed. '+url);
 }finally{
  socket?.close();chrome.kill('SIGTERM');await delay(250);await rm(profile,{recursive:true,force:true});
