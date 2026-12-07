@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "source": "CBR",
-  "sourceUrl": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=06%2F12%2F2026",
-  "requestedDate": "2026-12-06",
+  "sourceUrl": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=07%2F12%2F2026",
+  "requestedDate": "2026-12-07",
   "effectiveDate": "2026-12-05",
-  "fetchedAt": "2026-12-06T18:34:08.428Z",
+  "fetchedAt": "2026-12-07T00:58:58.573Z",
   "rates": {
     "USD": {
       "nominal": 1,
