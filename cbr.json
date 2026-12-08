@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
   "source": "CBR",
-  "sourceUrl": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=08%2F12%2F2026",
-  "requestedDate": "2026-12-08",
-  "effectiveDate": "2026-12-08",
-  "fetchedAt": "2026-12-08T09:55:24.898Z",
+  "sourceUrl": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=09%2F12%2F2026",
+  "requestedDate": "2026-12-09",
+  "effectiveDate": "2026-12-09",
+  "fetchedAt": "2026-12-08T21:46:42.089Z",
   "rates": {
     "USD": {
       "nominal": 1,
-      "value": 83.2502,
-      "rate": 83.2502
+      "value": 83.7995,
+      "rate": 83.7995
     },
     "EUR": {
       "nominal": 1,
-      "value": 89.9185,
-      "rate": 89.9185
+      "value": 91.0482,
+      "rate": 91.0482
     },
     "CNY": {
       "nominal": 1,
-      "value": 12.433,
-      "rate": 12.433
+      "value": 12.4939,
+      "rate": 12.4939
     }
   },
-  "sourceSha256": "12eee030a6c2e5a4af49c36224a399c045036a360adf43890ae34b670e43e4d7"
+  "sourceSha256": "5d01e3502740c67bf9b98feff0d095b30b8dccbf93469978de544997e9be462c"
 }
