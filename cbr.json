@@ -4,7 +4,7 @@
   "sourceUrl": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=20%2F12%2F2026",
   "requestedDate": "2026-12-20",
   "effectiveDate": "2026-12-19",
-  "fetchedAt": "2026-12-20T16:52:09.070Z",
+  "fetchedAt": "2026-12-20T20:28:32.296Z",
   "rates": {
     "USD": {
       "nominal": 1,
